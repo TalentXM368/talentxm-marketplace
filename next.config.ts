@@ -11,7 +11,7 @@ const legacyRedirects: [string, string][] = [
   ["/products", "/ai-agents"],
   ["/products-legacy", "/ai-agents"],
   ["/products/eligibility-verification", "/ai-agents/eligibility-verification"],
-  ["/products/manufacturing-ot", "/ai-agents/machine-health-monitoring"],
+  ["/products/manufacturing-ot", "/ai-agents/predictive-maintenance"],
   ["/products/:slug/subscribe", "/ai-agents"],
   ["/products/:slug", "/ai-agents"],
   ["/services/fractional-talent-pods", "/flexible-talent"],
@@ -36,6 +36,9 @@ const legacyRedirects: [string, string][] = [
   ["/industries/retail", "/industries"],
   ["/industries/supply-chain", "/industries"],
   ["/legal", "/legal/privacy"],
+  // Renamed agents and POCs
+  ["/ai-agents/machine-health-monitoring", "/ai-agents/predictive-maintenance"],
+  ["/poc-library/machine-health-monitoring", "/poc-library/predictive-maintenance"],
 ];
 
 const securityHeaders = [

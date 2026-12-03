@@ -254,8 +254,8 @@ export const agents: Agent[] = [
     },
   },
   {
-    slug: "machine-health-monitoring",
-    name: "Machine Health Monitoring",
+    slug: "predictive-maintenance",
+    name: "Predictive Maintenance",
     agentType: "ML Model + assistant",
     status: "validated-poc",
     statusEvidence: "Anomaly model and assistant tested on sample equipment telemetry.",
@@ -331,7 +331,7 @@ export const agents: Agent[] = [
       },
     ],
     seo: {
-      title: "Machine Health Monitoring: ML Model + Assistant",
+      title: "Predictive Maintenance: ML Model + Assistant",
       description:
         "Anomaly detection on equipment telemetry with an assistant that explains changes and drafts work orders for planner approval.",
     },

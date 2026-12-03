@@ -527,12 +527,12 @@ export const pocs: Poc[] = [
     },
   },
   {
-    slug: "machine-health-monitoring",
-    title: "Machine Health Monitoring",
+    slug: "predictive-maintenance",
+    title: "Predictive Maintenance",
     categories: ["manufacturing"],
     functions: [],
     industries: ["manufacturing"],
-    agent: "machine-health-monitoring",
+    agent: "predictive-maintenance",
     summary:
       "Learns a baseline for each machine, flags anomalies in telemetry and explains them through a diagnostics assistant.",
     problem:
@@ -546,13 +546,13 @@ export const pocs: Poc[] = [
       "Faster root-cause investigation",
     ],
     technologies: ["anomaly-detection", "copilot-studio"],
-    video: youtube("4qlPQiP7Y7c", "Machine health monitoring POC walkthrough", "3:39"),
+    video: youtube("4qlPQiP7Y7c", "Predictive maintenance POC walkthrough", "3:39"),
     presentation: drivePdf("1az5R9vrzar7vpNxG9KBkeJL7PMljKZq0", "Machine health: POC to production blueprint"),
     publishedAt: "2026-10-02",
     seo: {
-      title: "Machine Health Monitoring POC",
+      title: "Predictive Maintenance POC",
       description:
-        "Watch the machine health proof of concept: per-machine baselines, anomaly detection on telemetry and a diagnostics assistant.",
+        "Watch the predictive maintenance proof of concept: per-machine baselines, anomaly detection on telemetry and a diagnostics assistant.",
     },
   },
   {

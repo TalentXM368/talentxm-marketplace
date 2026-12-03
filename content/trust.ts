@@ -107,14 +107,14 @@ export const evidenceItems: EvidenceItem[] = [
     engagementModel: "Project delivery",
   },
   {
-    slug: "machine-health-poc",
+    slug: "predictive-maintenance-poc",
     title: "Anomaly detection with a maintenance assistant",
     label: "Validated POC",
-    agent: "machine-health-monitoring",
+    agent: "predictive-maintenance",
     summary: "A model that flags abnormal telemetry and an assistant that drafts work orders for approval.",
     validationSummary: "Tested on sample equipment telemetry with an approval control on write-back.",
     engagementModel: "Capability pod",
-    poc: "machine-health-monitoring",
+    poc: "predictive-maintenance",
   },
   {
     slug: "chemical-documents-poc",

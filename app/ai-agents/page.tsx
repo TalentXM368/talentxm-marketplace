@@ -11,7 +11,7 @@ import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
 const description =
-  "AI agents for eligibility, scheduling, refills, machine health, technical documents and accounts payable, each with a published status.";
+  "AI agents for eligibility, scheduling, refills, predictive maintenance, technical documents and accounts payable, each with a published status.";
 
 // Filtered URLs (?industry=…) share this canonical, so only the base catalogue is indexed (Architecture S7).
 export const metadata = pageMetadata({ title: "AI Agents", description, path: "/ai-agents" });

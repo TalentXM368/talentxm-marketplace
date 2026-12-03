@@ -93,19 +93,19 @@ export const industries: Industry[] = [
     hero: {
       eyebrow: "Industries · Manufacturing",
       title: "Connect the shop floor to the systems that run the business.",
-      lede: "We work where operational technology meets ERP and maintenance systems: machine health, technical documents and the integrations between them. Engineers and planners approve every action.",
+      lede: "We work where operational technology meets ERP and maintenance systems: predictive maintenance, technical documents and the integrations between them. Engineers and planners approve every action.",
     },
     useCaseIntro:
       "Where we have built and tested work in manufacturing, with the systems involved and the control that keeps a person in charge.",
     useCaseRows: [
       {
-        workflow: "Machine health monitoring",
+        workflow: "Predictive maintenance",
         status: "validated-poc",
         systems: "Equipment telemetry, anomaly model, Copilot Studio, CMMS",
         control: "Planner approves every work order",
         deliveryModel: "Capability pod",
         measures: "Alerts confirmed by engineers; lead time on test data",
-        pocs: ["machine-health-monitoring"],
+        pocs: ["predictive-maintenance"],
       },
       {
         workflow: "Chemical and technical document extraction",
@@ -125,7 +125,7 @@ export const industries: Industry[] = [
         measures: "Failed transactions; time to recovery",
       },
     ],
-    featuredAgents: ["machine-health-monitoring", "chemical-document-interpretation"],
+    featuredAgents: ["predictive-maintenance", "chemical-document-interpretation"],
     standards: ["Read-only OT connections", "Approval before write-back", "ISA-95 aware integration design"],
     notClaimed: [
       "Our agents do not control equipment or replace safety systems.",
@@ -154,7 +154,7 @@ export const industries: Industry[] = [
     seo: {
       title: "Manufacturing AI & Integration Services",
       description:
-        "Machine health monitoring, technical document extraction and ERP/MES integration for manufacturers, with engineers approving every action.",
+        "Predictive maintenance, technical document extraction and ERP/MES integration for manufacturers, with engineers approving every action.",
     },
   },
 ];

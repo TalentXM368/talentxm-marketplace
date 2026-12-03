@@ -60,7 +60,7 @@ export const serviceDomains: ServiceDomain[] = [
     ],
     connectsToAi:
       "Every validated agent uses one of these platforms. Correct permissions, field mappings and audit trails make a pilot safe to extend.",
-    relatedAgents: ["ap-vendor-email-assistant", "schedulexm", "machine-health-monitoring"],
+    relatedAgents: ["ap-vendor-email-assistant", "schedulexm", "predictive-maintenance"],
     relatedIndustries: ["healthcare", "manufacturing"],
     deliveryModels: ["capability-pod", "project-delivery"],
     faqs: [
@@ -209,7 +209,7 @@ export const serviceDomains: ServiceDomain[] = [
       "The AI agents catalogue comes from this work: each agent began as an engagement scoped to one workflow.",
     relatedAgents: [
       "eligibility-verification",
-      "machine-health-monitoring",
+      "predictive-maintenance",
       "chemical-document-interpretation",
       "ap-vendor-email-assistant",
     ],
@@ -285,7 +285,7 @@ export const serviceDomains: ServiceDomain[] = [
     ],
     connectsToAi:
       "Agent permissions are identity decisions, and this work produces the governance records reviewers ask for before an agent leaves pilot.",
-    relatedAgents: ["eligibility-verification", "machine-health-monitoring"],
+    relatedAgents: ["eligibility-verification", "predictive-maintenance"],
     relatedIndustries: ["healthcare", "manufacturing"],
     deliveryModels: ["project-delivery", "managed-service"],
     faqs: [
