@@ -35,6 +35,7 @@ export const technologies: Technology[] = [
   { slug: "power-automate", name: "Microsoft Power Automate", group: "integration" },
   { slug: "microsoft-teams", name: "Microsoft Teams", group: "integration" },
   { slug: "waystar", name: "Waystar", group: "integration" },
+  { slug: "optum", name: "Optum eligibility API", group: "integration" },
   { slug: "athenahealth", name: "athenahealth", group: "platform" },
   { slug: "epic", name: "Epic", group: "platform" },
   { slug: "salesforce", name: "Salesforce", group: "platform" },
@@ -45,7 +46,9 @@ export const technologies: Technology[] = [
   { slug: "sap", name: "SAP", group: "platform" },
   { slug: "databricks", name: "Databricks", group: "platform" },
   { slug: "azure", name: "Microsoft Azure", group: "platform" },
+  { slug: "google-workspace", name: "Google Workspace (Sheets, Drive, Gmail)", group: "platform" },
   { slug: "smiles", name: "SMILES notation", group: "standard" },
+  { slug: "x12", name: "X12 270/271", group: "standard" },
   { slug: "mcp", name: "Model Context Protocol (MCP)", group: "standard" },
 ];
 
@@ -58,11 +61,6 @@ function youtube(id: string, title: string, duration: string): VideoAsset {
   };
 }
 
-/** A video that is only in the POC Drive library. The file must be shared as "anyone with the link". */
-function driveVideo(id: string, title: string, duration: string, thumbnail: string): VideoAsset {
-  return { title, embedUrl: `https://drive.google.com/file/d/${id}/preview`, thumbnail, duration };
-}
-
 function drivePdf(id: string, title: string) {
   return {
     title,
@@ -72,6 +70,65 @@ function drivePdf(id: string, title: string) {
 }
 
 export const pocs: Poc[] = [
+  {
+    slug: "denialxm",
+    title: "DenialXM: Denial Prevention and Appeals",
+    categories: ["healthcare"],
+    functions: [],
+    industries: ["healthcare"],
+    summary:
+      "Scores denial risk before a claim goes out. After a denial, it writes the payer-specific appeal and sends the root cause back to the step that caused it.",
+    problem:
+      "Denials get worked reactively. Appeal letters take too long to write, so most denials are never appealed, and the root cause never reaches registration or coding, so the same denial comes back the next month.",
+    solution:
+      "DenialXM works both ends of the problem. Before submission it scores the claim's denial risk and flags the specific fix, so the claim goes out clean the first time instead of coming back as rework. After a denial it generates a payer-specific appeal letter with the supporting clinical evidence pulled in, tracks the outcome and routes the root cause back to the front-end step that caused it.",
+    outcomes: [
+      "Lower initial denial rate",
+      "Higher appeal overturn rate",
+      "Less write-off leakage",
+      "Root causes fed back to registration and coding, so the same denial does not repeat",
+    ],
+    technologies: ["llm"],
+    video: youtube("PaI63uxdTII", "DenialXM POC walkthrough", "5:23"),
+    publishedAt: "2026-11-30",
+    seo: {
+      title: "DenialXM POC: Denial Prevention and Appeals",
+      description:
+        "Watch the DenialXM proof of concept: denial risk scored before submission, payer-specific appeals after a denial, and root causes routed back.",
+    },
+  },
+  {
+    slug: "eligibility-check-genie",
+    title: "Eligibility Check Genie: Real-Time Insurance Verification",
+    categories: ["healthcare"],
+    functions: [],
+    industries: ["healthcare"],
+    agent: "eligibility-verification",
+    summary:
+      "Verifies insurance eligibility through Optum's X12 270/271 API, from a chat, a Google Sheet batch, a scanned card or a card sent by email.",
+    problem:
+      "Front desks log into payer portals, call insurers and re-key patient details to verify coverage. It slows intake, and missed checks lead to eligibility denials and rework.",
+    solution:
+      "Eligibility Check Genie is built with Workato Genie and calls Optum's eligibility API. Staff check one patient in chat, or run a batch from a Google Sheet that is updated with each result and summarised at the end. Insurance card images in Google Drive are read with Workato IDP before the check runs, and cards sent by email are processed and answered with the result. Every check is logged with its status, time and API response.",
+    outcomes: [
+      "Eligibility checked in seconds instead of through payer portals and phone calls",
+      "Coverage issues found before the appointment",
+      "Less manual data entry at the front desk",
+      "An audit trail of every check, with its status, timestamp and API response",
+    ],
+    boundaries: [
+      "Invalid records are skipped with an explanation, not guessed",
+      "Exceptions are flagged for a person to review",
+    ],
+    technologies: ["workato", "optum", "x12", "ocr", "google-workspace"],
+    video: youtube("InSmDvH2kZ0", "Eligibility Check Genie POC walkthrough", "5:04"),
+    publishedAt: "2026-11-20",
+    seo: {
+      title: "Eligibility Check Genie POC",
+      description:
+        "Watch Eligibility Check Genie: insurance eligibility verified through Optum's X12 270/271 API from chat, batches, scanned cards and email.",
+    },
+  },
   {
     slug: "schedulexm",
     title: "ScheduleXM: Conversational Patient Scheduling",
@@ -93,7 +150,7 @@ export const pocs: Poc[] = [
     ],
     boundaries: ["Keeps athenahealth as the system of record. It makes the EHR easier to use and does not replace it."],
     technologies: ["athenahealth", "mcp", "llm"],
-    video: youtube("_pEns7kR7lA", "ScheduleXM POC walkthrough", "2:48"),
+    video: youtube("OjLxvA1XNsk", "ScheduleXM POC walkthrough", "2:59"),
     walkthrough: [
       {
         time: "0:02",
@@ -489,7 +546,7 @@ export const pocs: Poc[] = [
       "Faster root-cause investigation",
     ],
     technologies: ["anomaly-detection", "copilot-studio"],
-    video: youtube("-nSwc9tDgDg", "Machine health monitoring POC walkthrough", "3:23"),
+    video: youtube("4qlPQiP7Y7c", "Machine health monitoring POC walkthrough", "3:39"),
     presentation: drivePdf("1az5R9vrzar7vpNxG9KBkeJL7PMljKZq0", "Machine health: POC to production blueprint"),
     publishedAt: "2026-10-02",
     seo: {
@@ -530,7 +587,7 @@ export const pocs: Poc[] = [
   {
     slug: "ap-vendor-email-assistant",
     title: "AP Vendor Email Assistant",
-    categories: ["manufacturing"],
+    categories: [],
     functions: ["finance"],
     industries: [],
     agent: "ap-vendor-email-assistant",
@@ -633,12 +690,7 @@ export const pocs: Poc[] = [
       "One governed gateway, so no system of record is duplicated or bypassed",
     ],
     technologies: ["workato", "copilot-studio", "mulesoft", "shopify", "salesforce", "mcp"],
-    video: driveVideo(
-      "1fifQIrkJefWcCFYJxwbwdy1AchBnIjhT",
-      "Retail Control Plane POC walkthrough",
-      "4:08",
-      "/images/pocs/retail-control-plane.jpg",
-    ),
+    video: youtube("pCy9m7dEP9s", "Retail Control Plane POC walkthrough", "4:19"),
     walkthrough: [
       {
         time: "0:03",
