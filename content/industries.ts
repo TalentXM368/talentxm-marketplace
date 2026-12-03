@@ -24,7 +24,7 @@ export const industries: Industry[] = [
         control: "Staff resolve every coverage exception",
         deliveryModel: "Capability pod",
         measures: "Visits checked before arrival; eligibility denials",
-        pocs: ["eligibility-verification", "healthcare-ops-genie"],
+        pocs: ["eligibility-check-genie", "eligibility-verification", "healthcare-ops-genie"],
       },
       {
         workflow: "Routine appointment scheduling",
