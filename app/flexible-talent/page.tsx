@@ -1,32 +1,84 @@
-import { FormSection } from "@/components/forms/form-section";
-import { FollowTheSun } from "@/components/motion/follow-the-sun";
-import { FAQ, PodModelDiagram, QuestionCards } from "@/components/sections/blocks";
-import { DeliveryScale } from "@/components/sections/delivery-scale";
+import { PageNav } from "@/components/layout/page-nav";
+import { Reveal } from "@/components/motion/reveal";
+import { FAQ, NumberedSteps } from "@/components/sections/blocks";
+import { InfoCard } from "@/components/sections/cards";
+import { CTABand } from "@/components/sections/cta-band";
 import { Hero } from "@/components/sections/hero";
-import { Section, SectionHeader } from "@/components/sections/section";
+import { Section, SectionHeader, SplitSection } from "@/components/sections/section";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Icon } from "@/components/ui/icon";
-import { deliveryModels, deliveryRegions, firstCallQuestions, ownershipRows } from "@/content/delivery";
+import { deliveryModels } from "@/content/delivery";
+import { site } from "@/content/site";
+import type { Faq } from "@/content/types";
 import { pageMetadata, serviceLd } from "@/lib/seo";
 
+// Flexible Talent page, sections T-01 to T-08 of the Phase 1 Final Copy.
+
+const title = "Flexible Talent & Delivery Models · TalentXM";
 const description =
-  "Flexible talent, capability pods, project delivery, dedicated teams and managed services across the US, LATAM and India.";
+  "Fractional experts, capability pods, dedicated teams and managed capability. Add AI and automation skills when you need them, billed on use.";
 
-export const metadata = pageMetadata({ title: "Flexible Talent & Delivery Models", description, path: "/flexible-talent" });
+export const metadata = pageMetadata({ title, description, path: "/flexible-talent", absoluteTitle: true });
 
-const faqs = [
+/** T-04. */
+const engagement = [
+  { title: "Discovery", body: "Agree scope, skills and the outcomes to measure." },
+  { title: "Team deployment", body: "Matched experts or a pod start on priority work." },
+  { title: "Consumption billing", body: "Pay at agreed rates for the work you use." },
+  { title: "Measure and adjust", body: "Track outcomes and scale the team up or down." },
+];
+
+/** T-05. */
+const reasons = [
+  { title: "Start sooner", body: "Skip a full recruiting cycle for scarce AI and integration skills, among others." },
+  { title: "Pay for use", body: "Consumption billing instead of fixed headcount." },
+  { title: "Outcomes, not hours", body: "Success is measured on business results we set together." },
+  { title: "Scale both ways", body: "Grow or shrink the team as priorities change." },
+];
+
+/** T-05b. */
+const vetting = [
   {
-    q: "What is the difference between talent-led and outcome-led?",
-    a: "Talent-led models add people to your team and you direct the work. Outcome-led models make TalentXM accountable for a result against agreed measures.",
+    title: "Requirement match",
+    body: "We turn your requirement into a skills profile and score each candidate against it.",
   },
   {
-    q: "How quickly can a team start?",
-    a: "It depends on the skills and the model. We agree a start date during scoping and do not promise one before we understand the work.",
+    title: "Profile verification",
+    body: "We check work history and flag profiles that look outdated, inconsistent or AI-generated.",
   },
   {
-    q: "Can we move from one model to another?",
-    a: "Yes. Many clients start with a specialist or a project and move to a pod or managed service as the work grows.",
+    title: "Skills assessment",
+    body: "A specialist in the field interviews and tests each candidate on the skills the role needs.",
   },
+  { title: "Final review", body: "We share only candidates who pass every step, with notes on why each one fits." },
+];
+
+/** T-07. */
+const faqs: Faq[] = [
+  {
+    q: "How fast can a team start?",
+    a: "After we agree on the skills you need, we share vetted profiles within days.",
+  },
+  {
+    q: "Which time zones do you cover?",
+    a: "Teams in the US, LATAM and India let us match your working hours or extend coverage.",
+  },
+  {
+    q: "Can we scale the team up or down?",
+    a: "Yes. Team size follows your priorities, and billing follows consumption.",
+  },
+  {
+    q: "What contracts do you use?",
+    a: "A master services agreement (MSA), an NDA, a data processing agreement (DPA), a security and acceptable use agreement, and a non-solicitation and conversion fee agreement. Healthcare clients also sign a business associate agreement (BAA).",
+  },
+];
+
+/** Section nav. Labels are the section titles, shortened. */
+const pageNav = [
+  { id: "models", label: "Delivery models" },
+  { id: "engagement", label: "How it works" },
+  { id: "why-flexible", label: "Why flexible" },
+  { id: "vetting", label: "Vetting" },
+  { id: "faq", label: "FAQ" },
 ];
 
 export default function FlexibleTalentPage() {
@@ -34,120 +86,71 @@ export default function FlexibleTalentPage() {
     <>
       <JsonLd data={serviceLd("Flexible Talent & Delivery Models", description, "/flexible-talent")} />
       <Hero
-        eyebrow="Flexible Talent"
-        title="The right shape of team for the work."
-        lede="From a single specialist on your team to a pod that owns the outcome. We size the team to the work, not to a headcount target."
-        image="/images/office-bg.webp"
-        primary={{ label: "Structure My Team", href: "#structure-my-team" }}
-        secondary={{ label: "See the pod model", href: "#pod-model" }}
+        title="Flexible talent and delivery, on your terms"
+        lede="Add AI, automation and integration skills as fractional experts, capability pods, dedicated teams or managed capability, billed on what you use."
+        primary={site.primaryCta}
         breadcrumbs={[{ label: "Flexible Talent", href: "/flexible-talent" }]}
       />
 
-      <Section tone="dark" labelledBy="progression-title" className="border-t border-white/10">
+      <PageNav items={pageNav} />
+
+      <Section id="models" labelledBy="models-title">
         <SectionHeader
-          id="progression-title"
-          inverse
-          title="From supplying a person to owning an outcome."
-          description="Each step to the right moves more delivery responsibility to us."
+          id="models-title"
+          reveal
+          title="Four ways to work with us"
+          description="Pick the model that matches your scope today, and change it as your needs change."
+        />
+        <Reveal stagger className="txm-cascade mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {deliveryModels.map((m) => (
+            <InfoCard key={m.slug} icon={m.icon} title={m.name} body={m.description} size="md" />
+          ))}
+        </Reveal>
+      </Section>
+
+      <Section id="engagement" tone="dark" labelledBy="engagement-title" className="border-t border-white/10">
+        <SectionHeader id="engagement-title" inverse reveal title="How an engagement works" />
+        <div className="mt-14">
+          <NumberedSteps steps={engagement} tone="dark" label="How an engagement works" />
+        </div>
+      </Section>
+
+      <Section id="why-flexible" tone="light" labelledBy="reasons-title">
+        <SectionHeader id="reasons-title" reveal title="Why flexible beats hiring or traditional outsourcing" />
+        <Reveal stagger className="txm-cascade mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {reasons.map((r) => (
+            <InfoCard key={r.title} title={r.title} body={r.body} size="md" />
+          ))}
+        </Reveal>
+      </Section>
+
+      <Section id="vetting" labelledBy="vetting-title">
+        <SectionHeader
+          id="vetting-title"
+          reveal
+          title="How we vet talent"
+          description="Every person we place goes through the same checks before you meet them."
         />
         <div className="mt-14">
-          <DeliveryScale models={deliveryModels} />
+          <NumberedSteps steps={vetting} label="How we vet talent" />
         </div>
       </Section>
 
-      {(["talent-led", "outcome-led"] as const).map((group) => (
-        <Section key={group} tone={group === "talent-led" ? "light" : "white"} labelledBy={`${group}-title`}>
-          <SectionHeader
-            id={`${group}-title`}
-            title={group === "talent-led" ? "Talent-led: people who join your team." : "Outcome-led: teams accountable for the result."}
-            description={
-              group === "talent-led"
-                ? "You direct the work. We find, screen and support the specialists."
-                : "We own delivery against measures agreed on day one, and report on them every two weeks."
-            }
-          />
-          <div className="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
-            {deliveryModels
-              .filter((m) => m.group === group)
-              .map((m) => (
-                <div key={m.slug} className="h-full border-t border-txm-line pt-6">
-                  <Icon name={m.icon} className="h-6 w-6 text-txm-accent" />
-                  <h3 className="txm-card-title mt-5 text-txm-ink">{m.name}</h3>
-                  <p className="txm-card-body mt-2 text-txm-slate">{m.description}</p>
-                  <p className="txm-card-kicker mt-5 text-txm-subtle">Best when</p>
-                  <p className="txm-card-body mt-1 text-txm-ink">{m.buyerNeed}</p>
-                </div>
-              ))}
-          </div>
-        </Section>
-      ))}
+      <SplitSection tone="dark" titleId="team-title" title="The team behind the work">
+        <p className="txm-lede text-txm-on-dark">
+          Our teams work across the US, LATAM and India and serve healthcare, manufacturing, logistics, finance and
+          retail. TalentXM is a member of Anthropic&apos;s Claude Partner Network and a Workato Silver Partner.
+        </p>
+      </SplitSection>
 
-      <Section labelledBy="ownership-title">
-        <SectionHeader id="ownership-title" title="Who owns what." />
-        <div className="mt-12 max-w-4xl overflow-x-auto border-t border-txm-line">
-          <table className="w-full min-w-[520px] text-left">
-            <thead className="text-xs font-semibold text-txm-subtle">
-              <tr>
-                <th scope="col" className="px-5 py-4">Responsibility</th>
-                <th scope="col" className="px-5 py-4">Talent-led</th>
-                <th scope="col" className="px-5 py-4">Outcome-led</th>
-              </tr>
-            </thead>
-            <tbody className="txm-small divide-y divide-txm-line border-y border-txm-line text-txm-slate">
-              {ownershipRows.map((r) => (
-                <tr key={r.item}>
-                  <th scope="row" className="px-5 py-4 font-semibold text-txm-ink">{r.item}</th>
-                  <td className="px-5 py-4">{r.talent}</td>
-                  <td className="px-5 py-4">{r.outcome}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
+      <SplitSection id="faq" tone="light" titleId="faq-title" title="Frequently asked questions">
+        <FAQ items={faqs} />
+      </SplitSection>
 
-      <Section id="pod-model" tone="light" labelledBy="pod-title">
-        <SectionHeader
-          id="pod-title"
-          title="One lead. A small execution layer. Clear ownership."
-          description="A senior lead carries the brief and the quality bar. The execution layer delivers the work."
-        />
-        <div className="mt-12">
-          <PodModelDiagram
-            lead="Senior pod lead"
-            roles={["Builder", "Builder", "Specialist", "Specialist"]}
-            note="Roles vary by engagement. Pods are sized to the work."
-          />
-        </div>
-      </Section>
-
-      <Section tone="dark" labelledBy="global-title" className="border-t border-white/10">
-        <SectionHeader
-          id="global-title"
-          inverse
-          title="US, LATAM and India: normal hours, work that keeps moving."
-        />
-        <div className="mt-14">
-          <FollowTheSun regions={deliveryRegions} />
-        </div>
-      </Section>
-
-      <Section labelledBy="questions-title">
-        <SectionHeader id="questions-title" title="Four questions we will ask you." />
-        <div className="mt-12">
-          <QuestionCards items={firstCallQuestions} />
-        </div>
-        <div className="mt-16">
-          <FAQ items={faqs} />
-        </div>
-      </Section>
-
-      <FormSection
-        id="structure-my-team"
-        formId="F-03"
-        sourcePage="/flexible-talent"
-        title="Tell us about the work."
-        description="Share the skills and timing you have in mind. We will propose a delivery model and the people for it."
+      <CTABand
+        title="Tell us the skills you're missing"
+        description="We'll suggest the model that fits: a fractional expert, a pod or a full team."
+        primary={site.primaryCta}
       />
     </>
   );

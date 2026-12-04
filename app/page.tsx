@@ -1,116 +1,97 @@
-import Link from "next/link";
-import { AgentCard } from "@/components/catalog/agent-card";
-import { AgentFlow, type FlowStage } from "@/components/motion/agent-flow";
-import { FollowTheSun } from "@/components/motion/follow-the-sun";
 import { LogoForm } from "@/components/motion/logo-form";
-import { Rail } from "@/components/motion/rail";
 import { Reveal } from "@/components/motion/reveal";
-import { ScrubStatement, StepWords } from "@/components/motion/scroll-type";
-import { ClientLogoStrip, ComplianceRow, StatBand, TestimonialGrid } from "@/components/sections/blocks";
+import { ScrubStatement } from "@/components/motion/scroll-type";
+import { PageNav } from "@/components/layout/page-nav";
+import { CheckList, ChipList, DisclosureList, NumberedSteps } from "@/components/sections/blocks";
 import { CTABand } from "@/components/sections/cta-band";
-import { DeliveryScale } from "@/components/sections/delivery-scale";
 import { Hero } from "@/components/sections/hero";
-import { IndustryPanels } from "@/components/sections/industry-panels";
-import { StackIndex } from "@/components/sections/stack-index";
+import { Section, SectionHeader, SplitSection } from "@/components/sections/section";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
-import { agentIndustryLabel, agents } from "@/content/agents";
-import { deliveryModels, deliveryRegions } from "@/content/delivery";
-import { industries } from "@/content/industries";
-import { domainsByStack } from "@/content/services";
-import { clientLogos, site, stats, testimonials } from "@/content/site";
-import { evidenceItems } from "@/content/trust";
+import { industries, industryAgentsPath } from "@/content/industries";
+import { partnerProof, site } from "@/content/site";
 import { organizationLd, pageMetadata, websiteLd } from "@/lib/seo";
 
-export const metadata = {
-  ...pageMetadata({
-    title: "Enterprise AI Services",
-    description:
-      "TalentXM prepares your platforms and data, builds AI agents for specific workflows and staffs the teams that run them.",
-    path: "/",
-  }),
-  title: { absolute: "TalentXM: Enterprise AI Services" },
-};
+// Home page, sections H-01 to H-11 of the Phase 1 Final Copy, in document order.
 
-const journey = [
-  { title: "Define", body: "We map one workflow with you: the outcome, the systems it touches and who makes each decision." },
-  { title: "Match", body: "We choose the delivery model and the people, from a single specialist to a capability pod." },
-  { title: "Deploy", body: "We build in your environment, report against the measures agreed on day one and hand over runbooks." },
-];
+export const metadata = pageMetadata({
+  title: "TalentXM: AI-Native Enterprise Services & Flexible Talent",
+  description:
+    "TalentXM builds and runs AI agents, delivers enterprise solutions and provides flexible talent, with teams across the US, LATAM and India.",
+  path: "/",
+  absoluteTitle: true,
+});
 
-/** Every evidence item is a validated POC, so the row names the agent's industry instead of repeating that label. */
-const evidenceKicker = (slug: string) => {
-  const agent = agents.find((a) => a.slug === slug);
-  return agent ? agentIndustryLabel(agent) : "Validated POC";
-};
-
-const trustLinks = [
-  { label: "Security and status", href: "/trust" },
-  { label: "Responsible AI", href: "/trust#responsible-ai" },
-  { label: "How we handle website data", href: "/trust#website-data" },
-];
-
-/** How TalentXM works, end to end; every link leads to the part of the site that covers it. */
-const howItWorks: FlowStage[] = [
+/** H-03. */
+const serviceLines = [
   {
-    key: "platforms",
-    label: "Platforms and data",
-    title: "We prepare the ground.",
-    items: [
-      { text: "Cloud & Cybersecurity", detail: "A secure foundation.", href: "/services/cloud-cybersecurity" },
-      { text: "Enterprise Platforms", detail: "ERP, HCM, CRM, EHR and MES.", href: "/services/enterprise-platforms" },
-      { text: "Data & Integration", detail: "Clean data, connected systems.", href: "/services/data-integration" },
-    ],
+    title: "AI Agents & Automation",
+    body: "Agents and automated workflows that take on repetitive, multi-system work, connected to the platforms you already run.",
+    link: { label: "Explore AI agents", href: "/ai-agents" },
   },
   {
-    key: "agent",
-    label: "AI agents",
-    title: "We build agents for one workflow at a time.",
-    items: [
-      { text: "AI & Automation", detail: "Agents, models and automation.", href: "/services/ai-automation" },
-      { text: "The agent catalogue", detail: "Six agents, validated end to end.", href: "/ai-agents" },
-      { text: "POC Library", detail: "Recorded walkthroughs of each build.", href: "/poc-library" },
-    ],
+    title: "Flexible Talent & Delivery",
+    body: "Fractional experts, capability pods and dedicated teams that plug into your projects without a full hiring cycle.",
+    link: { label: "See delivery models", href: "/flexible-talent" },
   },
   {
-    key: "human",
-    label: "Your people decide",
-    title: "People keep the decisions that matter.",
-    items: [
-      { text: "Every agent names the step where a person decides, and who that is." },
-      { text: "Responsible AI", detail: "How we design for oversight.", href: "/trust#responsible-ai" },
-    ],
-  },
-  {
-    key: "teams",
-    label: "Teams",
-    title: "Specialists run and improve it.",
-    items: [
-      { text: "Flexible talent", detail: "From one specialist to a pod.", href: "/flexible-talent" },
-      { text: "Operate & Scale", detail: "Managed services after launch.", href: "/services/managed-services" },
-      { text: "Talent Marketplace", detail: "Early access for employers and specialists.", href: "/marketplace" },
-    ],
+    title: "Enterprise Solutions",
+    body: "Data engineering, CRM, HCM and ERP, system integration and web development, delivered by our own teams.",
+    link: { label: "See enterprise solutions", href: "#enterprise-solutions" },
   },
 ];
+
+/** H-08. */
+const howWeWork = [
+  { title: "Agree where to start", body: "Discovery, a pilot or a team placement, depending on what you need." },
+  { title: "Flexible team deployment", body: "The right experts or pod start on your priority use case." },
+  {
+    title: "Billing agreed with you",
+    body: "Rates and billing are set per engagement, based on the work you use, not idle headcount.",
+  },
+  { title: "Measured outcomes", body: "We set business outcomes together and track them continuously." },
+];
+
+/** H-09. */
+const whyTalentXM = [
+  {
+    title: "AI-native from day one",
+    body: "We didn’t add AI to an old services model. Agents and automation are how we deliver every engagement. They are built into how we scope work, run delivery and measure results. That means less manual effort in what we hand over, faster paths from idea to working solution, and teams who use AI in their own daily work. You get partners who know where AI pays off and where it doesn’t.",
+  },
+  {
+    title: "Build and run",
+    body: "Most projects stall in the gap between launch and daily use. We close that gap by staying with you after go-live. The same partner that designs and builds your agents can also staff and run them, through fractional experts, capability pods, dedicated teams or fully managed capability. There is no hand-off to a new vendor and no knowledge lost in transition. You have one point of accountability for performance over time.",
+  },
+  {
+    title: "Enterprise integration",
+    body: "An AI agent is only as useful as the systems it can reach. We connect agents and automated workflows to the platforms you already run, from ERP and CRM to HR and finance tools, through Workato, native APIs and other integration tools. Your data moves securely between systems, and agents act inside your processes rather than beside them.",
+  },
+  {
+    title: "Global delivery",
+    body: "Teams across the US, LATAM and India for coverage and cost flexibility.",
+  },
+];
+
+/** Section nav. Labels are the section titles, shortened. */
+const pageNav = [
+  { id: "what-we-do", label: "What we do" },
+  { id: "ai-agents", label: "AI agents" },
+  { id: "industry-agents", label: "Industry agents" },
+  { id: "flexible-talent", label: "Flexible talent" },
+  { id: "enterprise-solutions", label: "Enterprise solutions" },
+  { id: "how-we-work", label: "How we work" },
+  { id: "why-talentxm", label: "Why TalentXM" },
+];
+
+const lede = "txm-lede text-txm-slate";
 
 export default function HomePage() {
-  const domains = domainsByStack();
-  const panels = [
-    ...industries.map((i) => ({ title: i.name, description: i.summary, href: `/industries/${i.slug}`, image: i.image })),
-    {
-      title: "All industries",
-      description: "Finance, operations and IT workflows that apply across sectors.",
-      href: "/industries",
-      image: "/images/tech-dashboard-bg.webp",
-    },
-  ];
-
   return (
     <>
       <JsonLd data={organizationLd} />
       <JsonLd data={websiteLd} />
 
-      {/* The hero and the flow share one surface: the logo form starts below the header and ends whole in the flow section. */}
+      {/* The hero and the partner strip share one surface: the logo form starts below the header and ends past the hero. */}
       <div className="txm-bleed" data-hero-scope="">
         <div className="txm-bleed-visual">
           <LogoForm tone="hero" />
@@ -119,203 +100,160 @@ export default function HomePage() {
           size="lg"
           display
           bleed
-          scrollHint={{ label: "See how it works", href: "#how-it-works" }}
-          eyebrow="Enterprise AI services from the US, LATAM and India"
-          title="Human Intelligence Extended"
-          tagline="Talent, technology and possibility in motion."
-          primary={site.primaryCta}
-          secondary={{ label: "Explore AI Agents", href: "/ai-agents" }}
+          title="The AI-native enterprise services company"
+          lede="We build and run AI agents, deliver the enterprise systems they work across, and provide flexible talent to scale both across your business."
+          primary={{ label: "Explore AI agents", href: "/ai-agents" }}
+          secondary={{ label: "Find flexible talent", href: "/flexible-talent" }}
+          tertiary={{ label: "Enterprise solutions", href: "#enterprise-solutions" }}
         />
 
-        <ClientLogoStrip logos={clientLogos} />
-
-        <section id="how-it-works" aria-labelledby="flow-title" className="relative pt-16 pb-24 text-white lg:pt-28 lg:pb-32">
-          <AgentFlow
-            stages={howItWorks}
-            label="How TalentXM works, from platforms to teams"
-            header={
-              <>
-                <h2 id="flow-title" className="txm-h2 text-white">
-                  One partner from the platform to the people.
-                </h2>
-                <p className="txm-lede mt-4 text-txm-on-dark">
-                  We prepare your platforms and data, build AI agents for specific workflows and staff the teams that run
-                  them. Your people stay in charge of the decisions.
-                </p>
-              </>
-            }
-            footer={
-              <ButtonLink href="/services" tone="dark">
-                Explore services
-              </ButtonLink>
-            }
-          />
+        <section aria-label="Our partner ecosystem" className="pb-20 lg:pb-28">
+          <div className="txm-container">
+            <div className="border-t border-white/15 pt-8">
+              <p className="txm-eyebrow text-txm-yellow">Our partner ecosystem</p>
+              <ul className="mt-5 flex flex-col gap-x-12 gap-y-3 lg:flex-row">
+                {partnerProof.map((item) => (
+                  <li key={item} className="txm-body font-medium text-white">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
       </div>
 
-      <section aria-labelledby="stack-title" className="txm-section-dark py-24 lg:py-40">
+      <PageNav items={pageNav} />
+
+      <Section id="what-we-do" tone="dark" labelledBy="what-title">
+        <SectionHeader
+          id="what-title"
+          inverse
+          reveal
+          title="What we do"
+          description="Three ways we help enterprise teams: AI agents that take on the work, flexible talent to staff it, and enterprise solutions for the systems underneath."
+        />
+        <Reveal as="ul" stagger data-cols="3" className="txm-deck mt-14 grid gap-6 lg:grid-cols-3">
+          {serviceLines.map((s) => (
+            <li key={s.title} className="flex flex-col rounded-2xl border border-white/15 bg-txm-surface p-7">
+              <h3 className="txm-card-title text-white" data-size="lg">
+                {s.title}
+              </h3>
+              <p className="txm-card-body mt-3 mb-6 text-txm-on-dark">{s.body}</p>
+              <ButtonLink href={s.link.href} tone="dark" variant="text" className="mt-auto self-start">
+                {s.link.label}
+              </ButtonLink>
+            </li>
+          ))}
+        </Reveal>
+      </Section>
+
+      <section aria-labelledby="gap-title" className="txm-section-dark border-t border-white/10 py-24 lg:py-36">
         <div className="txm-container">
-          <ScrubStatement
-            id="stack-title"
-            text="AI work usually fails between teams. We cover the whole path, from your platforms and data to the agent, so one team answers for the outcome."
+          <ScrubStatement id="gap-title" text="AI pilots are easy. Running AI in operations is not." />
+          <p className="txm-lede mt-10 max-w-2xl text-txm-on-dark">
+            Most enterprise teams have tried AI tools. Few have agents working inside core processes, connected to
+            their systems, with someone accountable for results. TalentXM closes that gap, from first use case to
+            daily operation.
+          </p>
+        </div>
+      </section>
+
+      <SplitSection id="ai-agents" tone="light" titleId="agents-title" title="Put AI agents to work across your systems">
+        <p className={lede}>
+          We build agents that do real work. Each one is scoped to a process, integrated with your stack and measured
+          against an outcome you care about.
+        </p>
+        <div className="mt-8">
+          <CheckList
+            items={[
+              "Process discovery and use-case scoping",
+              "Agent and workflow build, connected to your systems",
+              "Monitoring, tuning and support after go-live",
+            ]}
           />
-          <div className="mt-20 lg:mt-28">
-            <StackIndex domains={domains} />
-          </div>
-          <div className="mt-10">
-            <ButtonLink href="/services" tone="dark" variant="text">
-              See all services
-            </ButtonLink>
-          </div>
         </div>
-      </section>
+        <ButtonLink href="/ai-agents" variant="text" className="mt-8">
+          Explore AI agents
+        </ButtonLink>
+      </SplitSection>
 
-      <section aria-labelledby="steps-title" className="txm-section-dark border-t border-white/10 py-24 lg:py-32">
-        <div className="txm-container">
-          <h2 id="steps-title" className="sr-only">
-            How an engagement runs
-          </h2>
-          <StepWords steps={journey} label="How an engagement runs" />
+      <SplitSection id="industry-agents" titleId="industry-title" title="Agents built for your industry">
+        <p className={lede}>
+          Start from agents designed around your sector&apos;s workflows, systems and rules, then tailor them to the
+          way you operate.
+        </p>
+        <div className="mt-8">
+          <ChipList label="Industries" items={industries.map((i) => i.name)} />
         </div>
-      </section>
+        <ButtonLink href={industryAgentsPath} variant="text" className="mt-8">
+          See industry agents
+        </ButtonLink>
+      </SplitSection>
 
-      <section aria-labelledby="agents-title" className="txm-section-dark border-t border-white/10 py-24 lg:py-32">
-        <div className="txm-container flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <Reveal className="max-w-2xl">
-            <h2 id="agents-title" className="txm-h2 text-white">
-              Six agents, validated end to end.
-            </h2>
-            <p className="txm-lede mt-4 text-txm-on-dark">
-              Each one is built for one workflow, tested against real APIs or sandboxes, and published with its status.
-            </p>
-          </Reveal>
-          <ButtonLink href="/ai-agents" tone="dark" variant="text" className="shrink-0">
-            View the catalogue
-          </ButtonLink>
+      <SplitSection id="flexible-talent" tone="light" titleId="talent-title" title="Flexible talent, when you need it">
+        <p className={lede}>
+          Add AI, automation and integration skills without a hiring cycle. Choose fractional experts, a capability
+          pod, a dedicated team or fully managed capability, billed on what you use.
+        </p>
+        <ButtonLink href="/flexible-talent" variant="text" className="mt-8">
+          See delivery models
+        </ButtonLink>
+      </SplitSection>
+
+      <SplitSection
+        id="enterprise-solutions"
+        tone="dark"
+        titleId="enterprise-title"
+        title="Enterprise solutions for the systems you run on"
+      >
+        <p className="txm-lede text-txm-on-dark">
+          Our teams design, build and support the core systems your business runs on, and connect them so data and AI
+          agents can work across them.
+        </p>
+        <div className="mt-8">
+          <CheckList
+            tone="dark"
+            items={[
+              "Data engineering and analytics",
+              "CRM implementation and support",
+              "HCM and ERP implementation",
+              "System integration",
+              "Web development",
+            ]}
+          />
         </div>
-        <div className="mt-12">
-          <Rail label="AI agents" coverflow tone="dark">
-            {agents.map((a) => (
-              <li key={a.slug}>
-                <AgentCard agent={a} />
-              </li>
-            ))}
-          </Rail>
+        <ButtonLink href="/contact" tone="dark" variant="text" className="mt-8">
+          Talk to us about enterprise solutions
+        </ButtonLink>
+      </SplitSection>
+
+      <Section id="how-we-work" labelledBy="how-title">
+        <SectionHeader
+          id="how-title"
+          reveal
+          title="How we work"
+          description="A clear path from first conversation to measured results."
+        />
+        <div className="mt-14">
+          <NumberedSteps steps={howWeWork} label="How we work" />
         </div>
-      </section>
+      </Section>
 
-      <section aria-labelledby="industries-title" className="txm-section-dark py-24 lg:py-32">
-        <div className="txm-container">
-          <h2 id="industries-title" className="txm-h2 max-w-2xl text-white">
-            Depth where the workflows are hardest.
-          </h2>
-          <div className="mt-12">
-            <IndustryPanels panels={panels} />
-          </div>
-        </div>
-      </section>
+      <SplitSection id="why-talentxm" tone="light" titleId="why-title" title="Why TalentXM">
+        <DisclosureList name="why" items={whyTalentXM} />
+      </SplitSection>
 
-      <section aria-labelledby="hours-title" className="txm-section-dark border-t border-white/10 py-24 lg:py-32">
-        <div className="txm-container">
-          <h2 id="hours-title" className="txm-h2 max-w-3xl text-white">
-            Your team keeps normal hours. The work keeps moving.
-          </h2>
-          <div className="mt-14">
-            <FollowTheSun regions={deliveryRegions} />
-          </div>
-
-          <div className="mt-24 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h3 className="txm-h3 max-w-xl text-white">From one specialist to a team that owns the outcome.</h3>
-            <ButtonLink href="/flexible-talent" tone="dark" variant="text" className="shrink-0">
-              Compare delivery models
-            </ButtonLink>
-          </div>
-          <div className="mt-10">
-            <DeliveryScale models={deliveryModels} />
-          </div>
-          {stats.length > 0 && (
-            <div className="mt-16">
-              <StatBand stats={stats} />
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section aria-labelledby="proof-title" className="txm-section txm-section-light">
-        <div className="txm-container">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 id="proof-title" className="txm-h2 max-w-2xl text-txm-ink">
-              Built, tested and labelled honestly.
-            </h2>
-            <ButtonLink href="/work" variant="text" className="shrink-0">
-              See the work
-            </ButtonLink>
-          </div>
-          <Reveal as="ul" stagger className="mt-12 border-t border-txm-line">
-            {evidenceItems.slice(0, 3).map((e) => (
-              <li
-                key={e.slug}
-                className="grid gap-2 border-b border-txm-line py-7 md:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
-              >
-                <p className="txm-card-kicker pt-1 text-txm-accent">{evidenceKicker(e.agent)}</p>
-                <h3 className="txm-card-title text-txm-ink">{e.title}</h3>
-                <p className="txm-card-body text-txm-slate">{e.validationSummary}</p>
-              </li>
-            ))}
-          </Reveal>
-          {testimonials.length > 0 && (
-            <div className="mt-12">
-              <TestimonialGrid items={testimonials} />
-            </div>
-          )}
-
-          <div className="mt-20">
-            <p className="txm-lede mb-6 text-txm-ink">Designed against the frameworks security teams ask for.</p>
-            <ComplianceRow align="start" />
-            <p className="txm-small mt-6 text-txm-slate">Workato Silver Partner and member of the Claude Partner Network.</p>
-            <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-              {trustLinks.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="txm-focus font-semibold text-txm-accent hover:text-txm-base">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <SplitSection titleId="recognition-title" title="Recognized for innovation">
+        <p className={lede}>TalentXM won Excellence in Innovation at the Workato Partner Agentic Hackathon.</p>
+      </SplitSection>
 
       <CTABand
         size="xl"
-        title="Start with one workflow."
-        description="Tell us the workflow and the systems involved. We will come back with a view on where AI helps, and where it does not."
+        title="Let's find where AI pays off for you"
+        description="Tell us about a process, a project or a skills gap. We'll reply with a clear next step."
         primary={site.primaryCta}
-        secondary={{ label: "Explore AI Agents", href: "/ai-agents" }}
       />
-
-      <section className="txm-section-dark border-t border-white/10 py-16" aria-labelledby="marketplace-title">
-        <div className="txm-container flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-          <div className="max-w-2xl">
-            <p className="txm-small font-semibold text-txm-yellow">Early access</p>
-            <h2 id="marketplace-title" className="txm-h3 mt-2 text-white">
-              Talent Marketplace
-            </h2>
-            <p className="txm-body mt-3 text-txm-on-dark">
-              Employers see evidence of work, not just a score. Join the early-access list as an employer, or the talent
-              network as a specialist.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/marketplace#employers" tone="dark">
-              Employer early access
-            </ButtonLink>
-            <ButtonLink href="/careers#join" tone="dark" variant="secondary">
-              Join talent network
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

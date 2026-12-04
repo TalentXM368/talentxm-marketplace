@@ -2,42 +2,59 @@ import type { NextConfig } from "next";
 
 const isProduction = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : true;
 
-// Legacy Replit routes → new pages, single-hop 301s (Architecture S6).
-// 410 routes (login, dashboards, retired AI tools) are handled in proxy.ts.
-const legacyRedirects: [string, string][] = [
+// Single-hop 301s. 410 routes (login, dashboards, retired AI tools) are handled in proxy.ts.
+// Enterprise Solutions has no page of its own in Phase 1; it is a section of the home page.
+const enterprise = "/#enterprise-solutions";
+const industryAgents = "/industry-agents";
+
+const redirectList: [string, string][] = [
+  // Pages retired when the site moved to the Phase 1 Final Copy site map.
+  ["/services", enterprise],
+  ["/services/ai-automation", "/ai-agents"],
+  ["/services/:domain", enterprise],
+  ["/industries", industryAgents],
+  ["/industries/healthcare", `${industryAgents}#healthcare`],
+  ["/industries/manufacturing", `${industryAgents}#manufacturing`],
+  ["/industries/:slug", industryAgents],
+  ["/ai-agents/eligibility-verification", `${industryAgents}#healthcare`],
+  ["/ai-agents/schedulexm", `${industryAgents}#healthcare`],
+  ["/ai-agents/refillxm", `${industryAgents}#healthcare`],
+  ["/ai-agents/predictive-maintenance", `${industryAgents}#manufacturing`],
+  ["/ai-agents/machine-health-monitoring", `${industryAgents}#manufacturing`],
+  ["/ai-agents/chemical-document-interpretation", `${industryAgents}#manufacturing`],
+  ["/ai-agents/ap-vendor-email-assistant", `${industryAgents}#finance-procurement`],
+  ["/ai-agents/:slug", industryAgents],
+  ["/work", "/about"],
+  ["/trust", "/about"],
+  ["/careers", "/flexible-talent"],
+  ["/marketplace", "/flexible-talent"],
+  // Legacy Replit routes.
   ["/our-story", "/about"],
   ["/partners", "/about#partners"],
-  ["/services/ai-agents", "/ai-agents"],
   ["/products", "/ai-agents"],
   ["/products-legacy", "/ai-agents"],
-  ["/products/eligibility-verification", "/ai-agents/eligibility-verification"],
-  ["/products/manufacturing-ot", "/ai-agents/predictive-maintenance"],
+  ["/products/eligibility-verification", `${industryAgents}#healthcare`],
+  ["/products/manufacturing-ot", `${industryAgents}#manufacturing`],
   ["/products/:slug/subscribe", "/ai-agents"],
   ["/products/:slug", "/ai-agents"],
-  ["/services/fractional-talent-pods", "/flexible-talent"],
-  ["/services/fractional-executives", "/flexible-talent"],
-  ["/services/workato", "/services/data-integration"],
   ["/for-companies/research-agent", "/ai-agents"],
-  ["/for-companies/:path+", "/marketplace"],
+  ["/for-companies/:path+", "/flexible-talent"],
   ["/for-companies", "/flexible-talent"],
   ["/for-clients", "/flexible-talent"],
-  ["/for-talent/:path*", "/marketplace"],
-  ["/job-board", "/marketplace"],
-  ["/browse-jobs", "/marketplace"],
-  ["/job/:id", "/marketplace"],
-  ["/post-job", "/marketplace"],
-  ["/find-talent", "/marketplace"],
-  ["/talent/:id", "/marketplace"],
-  ["/talent-discovery", "/marketplace"],
-  ["/talent-orchestration", "/marketplace"],
-  ["/talent-deck", "/marketplace"],
-  ["/skill-endorsement", "/marketplace"],
-  ["/experiences", "/marketplace"],
-  ["/industries/retail", "/industries"],
-  ["/industries/supply-chain", "/industries"],
+  ["/for-talent/:path*", "/flexible-talent"],
+  ["/job-board", "/flexible-talent"],
+  ["/browse-jobs", "/flexible-talent"],
+  ["/job/:id", "/flexible-talent"],
+  ["/post-job", "/flexible-talent"],
+  ["/find-talent", "/flexible-talent"],
+  ["/talent/:id", "/flexible-talent"],
+  ["/talent-discovery", "/flexible-talent"],
+  ["/talent-orchestration", "/flexible-talent"],
+  ["/talent-deck", "/flexible-talent"],
+  ["/skill-endorsement", "/flexible-talent"],
+  ["/experiences", "/flexible-talent"],
   ["/legal", "/legal/privacy"],
-  // Renamed agents and POCs
-  ["/ai-agents/machine-health-monitoring", "/ai-agents/predictive-maintenance"],
+  // Renamed POCs.
   ["/poc-library/machine-health-monitoring", "/poc-library/predictive-maintenance"],
 ];
 
@@ -72,7 +89,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }],
   },
   async redirects() {
-    return legacyRedirects.map(([source, destination]) => ({ source, destination, statusCode: 301 }));
+    return redirectList.map(([source, destination]) => ({ source, destination, statusCode: 301 }));
   },
   async headers() {
     return [

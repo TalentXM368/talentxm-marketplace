@@ -7,9 +7,10 @@ import { Breadcrumb, type Crumb } from "@/components/layout/breadcrumb";
 import { cn } from "@/lib/cn";
 
 interface HeroProps {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
-  lede?: string;
+  /** One paragraph as a string, or several paragraphs as elements. */
+  lede?: React.ReactNode;
   /** Kept for existing callers. Heroes now use the logo form instead of a background photo. */
   image?: string;
   /** Replaces the default background (the soft logo form). Ignored with `bleed`. */
@@ -22,6 +23,8 @@ interface HeroProps {
   scrollHint?: { label: string; href: string };
   primary?: { label: string; href: string };
   secondary?: { label: string; href: string };
+  /** A third action, styled like the second (home hero, H-01). */
+  tertiary?: { label: string; href: string };
   breadcrumbs?: Crumb[];
   size?: "lg" | "md";
   /**
@@ -37,7 +40,7 @@ const step = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 /**
  * Deep navy hero with the logo form on the right, under the transparent header (BRANDING.md).
- * Eyebrow, headline, optional tagline or lede, and two calls to action.
+ * Optional eyebrow, headline, optional tagline or lede, and up to three calls to action.
  */
 export function Hero({
   eyebrow,
@@ -49,6 +52,7 @@ export function Hero({
   scrollHint,
   primary,
   secondary,
+  tertiary,
   breadcrumbs,
   size = "md",
   bleed = false,
@@ -70,9 +74,11 @@ export function Hero({
         {breadcrumbs && <Breadcrumb items={breadcrumbs} />}
         <div className={cn("grid items-center gap-12", aside ? "lg:grid-cols-[minmax(0,1fr)_420px]" : "")}>
           <div className={display ? "max-w-2xl" : "max-w-3xl"}>
-            <p className="txm-eyebrow txm-load mb-6 text-white/85" style={step(0)}>
-              {eyebrow}
-            </p>
+            {eyebrow && (
+              <p className="txm-eyebrow txm-load mb-6 text-white/85" style={step(0)}>
+                {eyebrow}
+              </p>
+            )}
             <h1 className={cn(display ? "txm-display" : "txm-h1", "txm-words-load text-white")}>
               <SplitText text={title} />
             </h1>
@@ -82,13 +88,19 @@ export function Hero({
                 <p className="txm-tagline mt-8 text-white/90">{tagline}</p>
               </div>
             )}
-            {lede && (
+            {typeof lede === "string" ? (
               <p className="txm-lede txm-load mt-6 max-w-xl text-txm-on-dark" style={step(2)}>
                 {lede}
               </p>
+            ) : (
+              lede && (
+                <div className="txm-load mt-6 max-w-2xl space-y-4 text-txm-on-dark" style={step(2)}>
+                  {lede}
+                </div>
+              )
             )}
             {(primary || secondary) && (
-              <div className="txm-load mt-10 flex flex-col gap-3 sm:flex-row" style={step(3)}>
+              <div className="txm-load mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={step(3)}>
                 {primary && (
                   <ButtonLink href={primary.href} tone="dark">
                     {primary.label}
@@ -97,6 +109,11 @@ export function Hero({
                 {secondary && (
                   <ButtonLink href={secondary.href} tone="dark" variant="secondary">
                     {secondary.label}
+                  </ButtonLink>
+                )}
+                {tertiary && (
+                  <ButtonLink href={tertiary.href} tone="dark" variant="secondary">
+                    {tertiary.label}
                   </ButtonLink>
                 )}
               </div>

@@ -76,6 +76,7 @@ export const pocs: Poc[] = [
     categories: ["healthcare"],
     functions: [],
     industries: ["healthcare"],
+    agent: "denialxm",
     summary:
       "Scores denial risk before a claim goes out. After a denial, it writes the payer-specific appeal and sends the root cause back to the step that caused it.",
     problem:
@@ -103,7 +104,7 @@ export const pocs: Poc[] = [
     categories: ["healthcare"],
     functions: [],
     industries: ["healthcare"],
-    agent: "eligibility-verification",
+    agent: "eligibility-check-agent",
     summary:
       "Verifies insurance eligibility through Optum's X12 270/271 API, from a chat, a Google Sheet batch, a scanned card or a card sent by email.",
     problem:
@@ -207,7 +208,7 @@ export const pocs: Poc[] = [
     categories: ["healthcare"],
     functions: [],
     industries: ["healthcare"],
-    agent: "eligibility-verification",
+    agent: "eligibility-check-agent",
     summary:
       "Four agents scan insurance cards, verify coverage, resolve exceptions and flag prior authorizations, with staff working in Workato GO or Teams.",
     problem:
@@ -273,6 +274,7 @@ export const pocs: Poc[] = [
     categories: ["healthcare"],
     functions: [],
     industries: ["healthcare"],
+    agent: "patient-re-engagement-agent",
     summary:
       "Ask in plain English who to re-engage. Rule-based, read-only analytics return prioritised candidates and exceptions, with reasons, for staff to review.",
     problem:
@@ -532,7 +534,7 @@ export const pocs: Poc[] = [
     categories: ["manufacturing"],
     functions: [],
     industries: ["manufacturing"],
-    agent: "predictive-maintenance",
+    agent: "machine-health-ai",
     summary:
       "Learns a baseline for each machine, flags anomalies in telemetry and explains them through a diagnostics assistant.",
     problem:
@@ -561,7 +563,7 @@ export const pocs: Poc[] = [
     categories: ["manufacturing"],
     functions: [],
     industries: ["manufacturing"],
-    agent: "chemical-document-interpretation",
+    agent: "chemistxm",
     summary:
       "Extracts molecular structures from PDFs, generates SMILES and enriches each result for chemist review, keeping the source page.",
     problem:
@@ -590,7 +592,7 @@ export const pocs: Poc[] = [
     categories: [],
     functions: ["finance"],
     industries: [],
-    agent: "ap-vendor-email-assistant",
+    agent: "ap-vendor-email-agent",
     summary:
       "Reads vendor emails, checks the sender's access and finds the answer in finance systems, then replies, drafts for AP review or escalates in Teams.",
     problem:

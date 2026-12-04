@@ -1,6 +1,6 @@
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
-import { ContactLauncher } from "@/components/layout/contact-launcher";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { site } from "@/content/site";
@@ -15,7 +15,7 @@ const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name}: Enterprise AI Services`, template: `%s | ${site.name}` },
+  title: { default: `${site.name}: AI-Native Enterprise Services & Flexible Talent`, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.name,
   openGraph: { siteName: site.name, type: "website", locale: "en_US" },
@@ -37,11 +37,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SiteHeader />
+        <SmoothScroll />
         <main id="main" className="flex-1">
           {children}
         </main>
         <SiteFooter />
-        <ContactLauncher />
       </body>
     </html>
   );

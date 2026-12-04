@@ -37,9 +37,6 @@ export default function PocLibraryPage() {
         lede="Each proof of concept was built end to end and recorded. Filter by industry, business function or technology, then open a POC for the video, the problem it solves and the systems it connects."
         image="/images/tech-dashboard-bg.webp"
         primary={{ label: "Browse the POCs", href: "#library" }}
-        secondary={
-          isOpenPath("/ai-agents") ? { label: "Request an Agent Pilot", href: "/ai-agents#request-pilot" } : undefined
-        }
         breadcrumbs={[{ label: "POC Library", href: pocLibraryPath }]}
       />
 
@@ -52,13 +49,12 @@ export default function PocLibraryPage() {
         </Suspense>
       </Section>
 
-      {/* Both CTAs point at pages that stay closed while the site is locked (lib/site-lock.ts). */}
+      {/* The contact page stays closed while the site is locked (lib/site-lock.ts). */}
       {isOpenPath("/contact") && (
         <CTABand
           title="Have a workflow in mind?"
           description="Tell us about the systems involved. We will show you the closest POC and scope a pilot with measures agreed up front."
-          primary={{ label: "Discuss Your AI Priority", href: "/contact" }}
-          secondary={{ label: "Browse AI Agents", href: "/ai-agents" }}
+          primary={site.primaryCta}
         />
       )}
     </>

@@ -35,6 +35,7 @@ uniform vec2 uTexel;
 uniform float uAspect;
 uniform float uSpread;
 uniform float uTime;
+uniform float uBreath;
 uniform vec2 uPointer;
 uniform float uScroll;
 uniform vec3 uOrange;
@@ -62,9 +63,10 @@ void main() {
   p += uPointer * vec2(-18.0, -12.0) * (uBox.w / 1000.0);
   vec2 uv = (p - uBox.xy) / uBox.zw;
 
-  // Slow breathing: a gentle domain warp, so the outline swells and settles.
+  // Slow breathing: a gentle domain warp, so the outline swells and settles. uBreath is 0 while the
+  // form is held, so it sits exactly on the drawn outline.
   float t = uTime;
-  uv += 0.009 * vec2(
+  uv += 0.009 * uBreath * vec2(
     sin(uv.y * 5.0 + t * 0.35) + 0.6 * sin(uv.x * 9.0 - t * 0.22),
     cos(uv.x * 4.0 - t * 0.30) + 0.6 * cos(uv.y * 8.0 + t * 0.27)
   );
@@ -137,7 +139,7 @@ export function startLogoForm({
   intensity?: number;
   onReady: () => void;
   onLost: () => void;
-}): (() => void) | null {
+}): { stop: () => void; light: () => void } | null {
   const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl || gl.isContextLost()) return null;
 
@@ -163,6 +165,7 @@ export function startLogoForm({
   const uRes = u("uRes");
   const uBox = u("uBox");
   const uTime = u("uTime");
+  const uBreath = u("uBreath");
   const uPointer = u("uPointer");
   const uScroll = u("uScroll");
   gl.uniform1i(u("uSdf"), 0);
@@ -196,6 +199,13 @@ export function startLogoForm({
   };
 
   let start = performance.now();
+  // The form holds still until it has finished lighting up (the canvas fade in globals.css, "Draw-in"):
+  // no breathing, no pointer light and no scroll response before then. light() starts that fade.
+  const HOLD_MS = 800;
+  // The breathing warp then eases in, slowly enough that the outline has faded before it shows.
+  const BREATH_IN_MS = 2400;
+  let releaseAt = Infinity;
+  let scrollEased = 0;
   let frame = 0;
   let inView = true;
   let ready = false;
@@ -204,13 +214,21 @@ export function startLogoForm({
   let stopped = false;
   const draw = (now: number) => {
     frame = 0;
-    pointerX += (targetX - pointerX) * 0.06;
-    pointerY += (targetY - pointerY) * 0.06;
+    const held = now < releaseAt;
+    if (held) start = now;
+    else {
+      pointerX += (targetX - pointerX) * 0.06;
+      pointerY += (targetY - pointerY) * 0.06;
+    }
     const rect = root.getBoundingClientRect();
     const scrolled = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
+    // Eased, so the form does not jump if the page was scrolled while it was held.
+    if (!held) scrollEased += (scrolled - scrollEased) * 0.12;
+    const breath = Math.min(1, Math.max(0, (now - releaseAt) / BREATH_IN_MS));
+    gl.uniform1f(uBreath, breath * breath * (3 - 2 * breath));
     gl.uniform1f(uTime, (now - start) / 1000);
     gl.uniform2f(uPointer, pointerX, pointerY);
-    gl.uniform1f(uScroll, scrolled);
+    gl.uniform1f(uScroll, scrollEased);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -278,7 +296,7 @@ export function startLogoForm({
     schedule();
   });
 
-  return () => {
+  const stop = () => {
     stopped = true;
     pause();
     resizeObserver.disconnect();
@@ -292,4 +310,5 @@ export function startLogoForm({
     gl.deleteShader(vs);
     gl.deleteShader(fs);
   };
+  return { stop, light: () => (releaseAt = performance.now() + HOLD_MS) };
 }

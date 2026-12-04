@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useForm, type FieldErrors, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleAlert, CircleCheck, Loader2 } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Loader2 } from "lucide-react";
 import { site } from "@/content/site";
 import type { FormId } from "@/content/types";
 import { formConfigs, type FieldDef } from "@/lib/forms/config";
@@ -14,17 +14,13 @@ import { cn } from "@/lib/cn";
 type Values = Record<string, string | boolean | undefined>;
 type Status = "idle" | "submitting" | "success" | "error";
 
-/** FormShell for F-01…F-05: fields, consent, error summary and success panel (Architecture S5). */
+/** The contact form: fields, privacy note, error summary and success state (C-02 to C-07). */
 export function LeadForm({
   formId,
   sourcePage,
-  defaults,
-  successNote,
 }: {
   formId: FormId;
   sourcePage: string;
-  defaults?: Record<string, string>;
-  successNote?: React.ReactNode;
 }) {
   const config = formConfigs[formId];
   const [status, setStatus] = useState<Status>("idle");
@@ -41,8 +37,6 @@ export function LeadForm({
     resolver: zodResolver(formSchemas[formId]) as unknown as Resolver<Values>,
     defaultValues: {
       ...Object.fromEntries(config.fields.map((f) => [f.name, ""])),
-      ...defaults,
-      consent: false,
       sourcePage,
       website: "",
     },
@@ -87,8 +81,18 @@ export function LeadForm({
         className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 outline-none"
       >
         <CircleCheck className="h-8 w-8 text-emerald-700" aria-hidden="true" />
-        <p className="mt-4 text-xl font-bold text-txm-ink">Thank you — a named person will reply.</p>
-        {successNote && <div className="txm-body mt-2 text-txm-slate">{successNote}</div>}
+        <h2 className="txm-h3 mt-4 text-txm-ink">Thanks, we&apos;ve got it.</h2>
+        <p className="txm-body mt-2 text-txm-slate">
+          A member of our team will reply within one business day with next steps. In the meantime, see how we put AI
+          agents to work.
+        </p>
+        <Link
+          href="/ai-agents"
+          className="txm-focus group mt-5 inline-flex items-center gap-2 font-semibold text-txm-accent hover:text-txm-base"
+        >
+          See our solutions
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </Link>
       </div>
     );
   }
@@ -96,12 +100,12 @@ export function LeadForm({
   const errorEntries = config.fields
     .filter((f) => errors[f.name])
     .map((f) => ({ name: f.name, label: f.label, message: String(errors[f.name]?.message ?? "") }));
-  if (errors.consent) errorEntries.push({ name: "consent", label: "Consent", message: String(errors.consent.message) });
 
   const fieldId = (name: string) => `${formId}-${name}`;
 
   return (
     <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="space-y-5">
+      <p className="txm-small text-txm-subtle">* Required</p>
       {showSummary && errorEntries.length > 0 && (
         <div
           ref={summaryRef}
@@ -144,34 +148,17 @@ export function LeadForm({
       </div>
       <input type="hidden" {...register("sourcePage")} />
 
-      <div>
-        <div className="flex items-start gap-3">
-          <input
-            id={fieldId("consent")}
-            type="checkbox"
-            className="txm-focus mt-1 h-4 w-4 shrink-0 rounded border-slate-300 accent-txm-navy"
-            aria-invalid={errors.consent ? true : undefined}
-            aria-describedby={errors.consent ? `${fieldId("consent")}-error` : undefined}
-            {...register("consent")}
-          />
-          <label htmlFor={fieldId("consent")} className="txm-small text-txm-slate">
-            I agree that TalentXM may contact me about this request. See the{" "}
-            <Link href="/legal/privacy" className="txm-focus font-medium text-txm-accent underline underline-offset-2">
-              Privacy Policy
-            </Link>
-            .
-          </label>
-        </div>
-        {errors.consent && (
-          <p id={`${fieldId("consent")}-error`} className="txm-small mt-1.5 ml-7 text-red-700">
-            {String(errors.consent.message)}
-          </p>
-        )}
-      </div>
+      <p className="txm-small text-txm-slate">
+        We&apos;ll use these details only to respond to your inquiry. See our{" "}
+        <Link href="/legal/privacy" className="txm-focus font-medium text-txm-accent underline underline-offset-2">
+          Privacy Policy
+        </Link>
+        .
+      </p>
 
       {status === "error" && (
         <p role="alert" className="txm-small rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">
-          We could not send your request. Please try again, or email{" "}
+          Something went wrong and your message wasn&apos;t sent. Try again, or email us at{" "}
           <a href={`mailto:${site.email}`} className="font-semibold underline">
             {site.email}
           </a>
@@ -204,7 +191,7 @@ function Field({
 }) {
   const describedBy = [field.hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ");
   const control = cn(
-    "txm-focus block w-full rounded-lg border bg-white px-3.5 py-2.5 text-[15px] text-txm-ink placeholder:text-slate-400",
+    "txm-focus block w-full rounded-lg border bg-white px-3.5 py-2.5 text-[15px] text-txm-ink placeholder:text-slate-500",
     error ? "border-red-400" : "border-slate-300 hover:border-slate-400",
   );
   const shared = {
@@ -219,10 +206,14 @@ function Field({
     <div className={cn(field.half ? "sm:col-span-1" : "sm:col-span-2")}>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-txm-ink">
         {field.label}
-        {!field.required && <span className="ml-1 font-normal text-txm-subtle">(optional)</span>}
+        {field.required && (
+          <span className="ml-1 text-txm-accent" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
       {field.type === "textarea" ? (
-        <textarea rows={4} className={control} {...shared} />
+        <textarea rows={4} placeholder={field.placeholder} className={control} {...shared} />
       ) : field.type === "select" ? (
         <select className={cn(control, "pr-8")} {...shared}>
           <option value="" disabled={field.required}>
@@ -235,7 +226,13 @@ function Field({
           ))}
         </select>
       ) : (
-        <input type={field.type} autoComplete={field.autoComplete} className={control} {...shared} />
+        <input
+          type={field.type}
+          autoComplete={field.autoComplete}
+          placeholder={field.placeholder}
+          className={control}
+          {...shared}
+        />
       )}
       {field.hint && (
         <p id={`${id}-hint`} className="txm-small mt-1.5 text-txm-subtle">

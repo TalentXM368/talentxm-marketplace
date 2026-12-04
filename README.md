@@ -1,12 +1,12 @@
 # talentxm.ai, Phase 1
 
-The TalentXM corporate website, rebuilt in Next.js. It follows the **Architecture & Sitemap v1.0** document and the **UX01 component audit**. For Phase 1 all content is static and lives in typed files under `content/`, and the site deploys to Vercel.
+The TalentXM corporate website, built in Next.js. Pages and copy follow the **TalentXM Website Phase 1 Final Copy** document (Nov 2026): Home, AI Agents, Industry Agents, Flexible Talent, Contact and About, each ending on "Talk to us". Section IDs from that document (H-01, S-03, P-03 and so on) are noted in the page files. All content is static and lives in typed files under `content/` or in the page itself, and the site deploys to Vercel.
 
 ## Stack
 
 - Next.js 16 (App Router, TypeScript), with Cache Components turned on. Every marketing route is prerendered, and `ensureStatic = "navigation"` in `app/layout.tsx` enforces that.
 - Tailwind CSS v4. Brand tokens are in `app/globals.css`; the brand guide (logo, colour, type, usage rules) is `BRANDING.md`.
-- react-hook-form and zod for forms F-01…F-05. The schemas are shared between the client and `/api/forms/[formId]`.
+- react-hook-form and zod for the contact form. The schema is shared between the client and `/api/forms/[formId]`.
 - lucide-react for icons, and Montserrat (headings) plus Inter (body) through `next/font`.
 
 ## Scripts
@@ -20,42 +20,44 @@ npm run lint
 npm run typecheck
 ```
 
-`npm run build` finishes by running `scripts/check-content.mjs`, a lightweight version of the publish gate (Architecture A8). It reads every prerendered page and fails the build on any of these:
+`npm run build` finishes by running `scripts/check-content.mjs`, the publish gate. It reads every prerendered page and fails the build on any of these:
 
-- banned strings ("Live", "in production", "predictive maintenance", "SOC 2 certified", …)
-- placeholders (`[BRACKETED]`, TODO, lorem, "Coming soon")
+- banned strings ("Live", "SOC 2 certified" and others)
+- placeholders (`[BRACKETED]`, which includes `[FILL]` markers from the copy document, TODO, lorem, "Coming soon")
 - missing or duplicate titles, or descriptions over 155 characters
 - missing canonical URLs
 
-Some catalogue rules are enforced by the compiler instead, through the tuple types in `content/types.ts`. Every agent needs a status, at least two "does not do" items and at least one human decision point.
+Agent cards come from `content/agents.ts`: every agent needs a name, a stage (one of the seven Product labels), what it does and what it is built to change.
 
 ## Structure
 
 ```
-app/                 routes P-01…P-26, sitemap.ts, robots.ts, api/forms/[formId]
-components/layout/   header + Services mega menu + mobile menu, footer, breadcrumb, contact launcher
-components/sections/ hero, section header, cards, stack and pod diagrams, FAQ, CTA band, trust blocks
-components/catalog/  agent card and the URL-state filter island
-components/signature/ StatusChip, HumanDecisionPoints, TechTags
-components/forms/    LeadForm (F-01…F-05), FormSection, ContactForm
+app/                 the six pages, poc-library, legal, sitemap.ts, robots.ts, api/forms/[formId]
+components/layout/   header + mobile menu, section nav (PageNav), footer, breadcrumb
+components/sections/ hero, section header, split section, cards, numbered steps, FAQ, CTA band
+components/catalog/  the filter menu used by the POC Library
+components/signature/ StageChip
+components/forms/    LeadForm (the contact form)
 components/media/    VideoEmbed (lite POC player, loads the iframe on play)
-content/             site settings, services, agents, industries, delivery models, trust, legal
+content/             site settings, agents, industries, delivery models, POCs, legal
 lib/                 SEO helpers and JSON-LD, form schemas and config
 proxy.ts             410 responses for retired Replit routes
-next.config.ts       301 redirect map (S6) and security headers
+next.config.ts       301 redirect map (retired pages and legacy routes) and security headers
 ```
 
-To edit copy, change the file in `content/`. The field names mirror the planned Sanity schemas (A4), so moving to the CMS later only means replacing these imports with queries.
+To edit copy, change the page file in `app/` or the data file in `content/`, and keep the wording in step with the copy document.
 
-## Trust signals that stay hidden until approved
+## Facts still to fill
 
-Per UX01, these sections render nothing while their arrays in `content/site.ts` are empty:
+The copy document marks four facts `[FILL]`. They live in `content/site.ts`:
 
-- `clientLogos`: client logo strip
-- `testimonials`: testimonial grid
-- `stats`: stat band. Every stat needs a `source`.
+- `email` and `linkedin`: current values, to be confirmed.
+- `bookingUrl`: the Zoho Bookings page. The "Book a call" block on `/contact` appears once it is set.
+- `workatoListingUrl`: the Workato marketplace listing. "Workato recipes and connectors" on `/ai-agents` links to it once it is set.
 
-Add `demoVideo` to an agent in `content/agents.ts` and its POC video player appears on that agent's page. Without one, the agent page uses its first POC from the library.
+## Retired pages
+
+Services, Industries, the agent detail pages, Work, Trust, Careers and Marketplace are not part of the Phase 1 site map. Their URLs redirect (301) to the closest page; the list is in `next.config.ts`. The POC Library is at `/poc-library` and is linked from the header and footer.
 
 ## POC Library
 
@@ -63,18 +65,16 @@ Add `demoVideo` to an agent in `content/agents.ts` and its POC video player appe
 
 - **Add a POC:** add an entry to `pocs` in `content/pocs.ts`. `categories` (industries) and `functions` (business functions) mirror the folders in the POC Drive library; the filters only offer values at least one POC uses. A new technology goes in `technologies`. The page, sitemap entry and social preview image are generated from that entry.
 - **Video only in Drive:** use `driveVideo(id, title, duration, thumbnail)` and save a frame from the video in `public/images/pocs/` as the thumbnail (Drive thumbnails are often a black first frame).
-- **Video:** use `youtube(id, title, duration)`. Keep "predictive maintenance" out of the title: the publish gate blocks that phrase.
+- **Video:** use `youtube(id, title, duration)`.
 - **Presentation:** use `drivePdf(id, title)`, or set `presentation` to a Google Slides `/embed` URL. Only embed decks meant for clients. Share the file as "anyone with the link", or visitors will see a sign-in prompt.
 - **No presentation:** write the copy from the video transcript, and add `walkthrough` (key moments with `m:ss` times) and `boundaries` (what the POC deliberately does not do). On YouTube videos each walkthrough time starts the player at that point. Captions can be pulled with `yt-dlp --skip-download --write-auto-subs <url>`.
-- **Link from a use case:** add the POC slug to `pocs` on a `UseCaseRow` in `content/industries.ts`, or to `poc` on an evidence item in `content/trust.ts`.
+- **Link to an agent:** set `agent` on the POC to an agent slug from `content/agents.ts`. The POC page then links to that agent's section on `/industry-agents`.
 - **Embed the assets elsewhere:** use `<PocAssets slug="…" />` from `components/poc/poc-assets.tsx`.
 - Pages read POC data only through `lib/pocs.ts`. If the data moves to Drive, Cloudflare or Sanity, only that file changes.
 
 ## Forms
 
-`/api/forms/[formId]` validates the payload against the form's zod schema. The CRM forms (F-01…F-04) then create a Lead in TalentXM's Zoho CRM through `lib/forms/zoho.ts`: name, email, company and role go to their own Lead fields, and every other answer goes into Description. If Zoho fails, the visitor sees the "could not send" message with the email address. F-05 (talent network) is meant for Zoho Recruit and is not connected yet. Still to add: Turnstile against spam.
-
-The contact form on `/contact` is always shown. The other forms stay hidden until `formsLive` in `content/site.ts` is `true`.
+`/api/forms/[formId]` validates the payload against the contact form's zod schema, then creates a Lead in TalentXM's Zoho CRM through `lib/forms/zoho.ts`: name, email, company and job title go to their own Lead fields, and the topic and message go into Description. If Zoho fails, the visitor sees the "wasn't sent" message with the email address. Still to add: Turnstile against spam.
 
 ### Connecting Zoho CRM
 

@@ -5,19 +5,21 @@ import type { Faq, Seo, VideoAsset } from "@/content/types";
 interface PageMetaOptions extends Seo {
   path: string;
   noindex?: boolean;
+  /** The title is complete as written (the G-06 titles already carry "· TalentXM"), so no suffix is added. */
+  absoluteTitle?: boolean;
   /** Social preview image. Defaults to the site image. */
   image?: { url: string; width: number; height: number; alt: string };
 }
 
 /** Per-route metadata with a self-referencing canonical (Architecture S7). */
-export function pageMetadata({ title, description, path, noindex, image }: PageMetaOptions): Metadata {
+export function pageMetadata({ title, description, path, noindex, absoluteTitle, image }: PageMetaOptions): Metadata {
   const images = [image ?? { url: "/og.png", width: 1200, height: 630, alt: site.name }];
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     openGraph: {
-      title: `${title} | ${site.name}`,
+      title: absoluteTitle ? title : `${title} | ${site.name}`,
       description,
       url: path,
       siteName: site.name,
@@ -35,8 +37,9 @@ export const organizationLd = {
   url: site.url,
   logo: `${site.url}/images/brand/logo-stacked-navy.png`,
   email: site.email,
+  telephone: site.phone.display,
+  sameAs: [site.linkedin],
   address: { "@type": "PostalAddress", addressLocality: "Columbus", addressRegion: "OH", addressCountry: "US" },
-  parentOrganization: { "@type": "Organization", name: site.legalEntity },
 };
 
 export const websiteLd = {

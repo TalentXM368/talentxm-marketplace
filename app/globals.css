@@ -90,6 +90,11 @@ html {
   scroll-padding-top: calc(var(--txm-header-h) + 16px);
 }
 
+/* Pages with the section nav: anchor links stop below the strip as well as the header. */
+html:has(.txm-pagenav) {
+  scroll-padding-top: calc(var(--txm-header-h) + 60px);
+}
+
 body {
   background: #ffffff;
   color: var(--txm-text-primary);
@@ -328,6 +333,22 @@ body {
    Motion layer. Every pattern here is documented in MOTION.md.
    ------------------------------------------------------------------ */
 
+@keyframes txm-enter {
+  from {
+    opacity: 0;
+    transform: translate(var(--enter-x, 0px), var(--enter-y, 32px));
+  }
+}
+/* The pile is visible early, so the cards are seen overlapping before they spread. */
+@keyframes txm-deck {
+  from {
+    opacity: 0;
+    transform: translate(var(--deck-x, 0%), var(--deck-y, 56px)) rotate(var(--deck-r, 0deg)) scale(0.96);
+  }
+  30% {
+    opacity: 1;
+  }
+}
 @keyframes txm-rise {
   from {
     opacity: 0;
@@ -347,6 +368,11 @@ body {
 @keyframes txm-form-in {
   from {
     opacity: 0;
+  }
+}
+@keyframes txm-form-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 @keyframes txm-form-drift {
@@ -412,22 +438,31 @@ body {
   }
 }
 /*
- * Edge cards shrink and dim in place. No 3D turn: a rotated card swings past its slot and, being
- * translucent, shows the neighbour through it. Shrinking keeps every card inside its own gap.
+ * Edge cards turn away in 3D. Each turns on the edge facing the centre of the rail (transform-origin),
+ * so that edge stays put and the outer edge goes back into depth: the card only ever gets narrower and
+ * never swings into its neighbour. Cards darken (filter) instead of fading, so they stay opaque.
+ * 0% is a card entering on the right, 100% a card leaving on the left (view(inline) timeline).
  */
 @keyframes txm-coverflow {
   0% {
-    opacity: 0.45;
-    scale: 0.92;
+    transform-origin: 0% 50%;
+    transform: perspective(1100px) rotateY(34deg);
+    filter: brightness(0.55);
   }
-  18%,
-  82% {
-    opacity: 1;
-    scale: 1;
+  20% {
+    transform-origin: 0% 50%;
+    transform: perspective(1100px) rotateY(0deg);
+    filter: brightness(1);
+  }
+  80% {
+    transform-origin: 100% 50%;
+    transform: perspective(1100px) rotateY(0deg);
+    filter: brightness(1);
   }
   100% {
-    opacity: 0.45;
-    scale: 0.92;
+    transform-origin: 100% 50%;
+    transform: perspective(1100px) rotateY(-34deg);
+    filter: brightness(0.55);
   }
 }
 @keyframes txm-nudge {
@@ -457,6 +492,19 @@ body {
     font-weight: 300;
     letter-spacing: -0.035em;
     text-wrap: balance;
+  }
+
+  /* Section nav: a strip under the header that lists the page's sections (components/layout/page-nav.tsx). */
+  .txm-pagenav {
+    position: sticky;
+    top: var(--txm-header-h);
+    z-index: 30;
+  }
+  .txm-pagenav-list {
+    scrollbar-width: none;
+  }
+  .txm-pagenav-list::-webkit-scrollbar {
+    display: none;
   }
 
   /* Reveal: hidden only while data-reveal="pending" (set by JS for below-the-fold elements). */
@@ -630,7 +678,8 @@ body {
     opacity: 0;
     transition: opacity 900ms var(--txm-ease-out);
   }
-  .txm-form[data-gl="on"] .txm-form-canvas {
+  /* data-lit is set once WebGL is ready and the outline has finished drawing (logo-form.tsx). */
+  .txm-form[data-lit] .txm-form-canvas {
     opacity: 1;
   }
   .txm-form[data-gl="on"] .txm-form-svg {
@@ -640,6 +689,43 @@ body {
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .txm-form:not([data-gl="off"]) .txm-form-svg {
       opacity: 0;
+    }
+  }
+  /* Draw-in: the outline draws itself, then fades as the lit form comes in over it. */
+  .txm-form-draw {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--txm-tint-bright);
+    /* In viewBox units (the mark is 128 tall): a hairline, under 1px at hero size. */
+    stroke-width: 0.07;
+    stroke-linejoin: round;
+    shape-rendering: geometricPrecision;
+    stroke-linecap: round;
+  }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .txm-form-box {
+      animation-duration: 300ms;
+    }
+    .txm-form:not([data-gl="off"]) .txm-form-draw {
+      display: block;
+      transition: opacity 600ms var(--txm-ease-out) 400ms;
+    }
+    .txm-form[data-lit] .txm-form-draw {
+      opacity: 0;
+    }
+    .txm-form-draw path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: txm-form-draw 1000ms var(--txm-ease-in-out) forwards;
+    }
+    .txm-form[data-lit] .txm-form-canvas {
+      /* The same length as HOLD_MS in logo-form-gl.ts. */
+      transition: opacity 800ms var(--txm-ease-out);
     }
   }
   @media (min-width: 1024px) {
@@ -1419,6 +1505,63 @@ body {
       .txm-coverflow > li {
         animation: txm-coverflow linear both;
         animation-timeline: view(inline);
+      }
+    }
+  }
+
+  /*
+   * Scroll entrances (MOTION.md: "Deck", "Cascade", "Enter"). Tied to scroll position, so they also run in
+   * reverse. Each element uses its own view timeline and comes to rest fully visible. Without support the
+   * deck and the cascade fall back to the stepped reveal; "Enter" stays still.
+   */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Enter: a block rises in as it comes onto the screen. */
+      .txm-enter,
+      .txm-enter-kids > * {
+        animation: txm-enter ease-in-out both;
+        animation-timeline: view();
+        animation-range: cover 8% cover 32%;
+      }
+
+      /* Cascade: items in a row rise in one after another. */
+      .txm-cascade.txm-reveal-stagger > * {
+        animation: txm-enter ease-in-out both;
+        animation-timeline: view();
+        animation-range: cover calc(8% + var(--n, 0) * 3%) cover calc(30% + var(--n, 0) * 4%);
+      }
+
+      /* Deck: cards rise in; from 1024px they start as an overlapping pile and spread into the grid. */
+      .txm-deck.txm-reveal-stagger > * {
+        animation: txm-deck ease-in-out both;
+        animation-timeline: view();
+        animation-range: cover 12% cover 46%;
+      }
+    }
+    @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+      .txm-enter-side {
+        --enter-x: -32px;
+        --enter-y: 0px;
+      }
+      .txm-deck[data-cols="3"] > :nth-child(3n + 1) {
+        --deck-x: 38%;
+        --deck-r: -3deg;
+      }
+      .txm-deck[data-cols="3"] > :nth-child(3n + 2) {
+        --deck-r: 1deg;
+        --deck-y: 44px;
+      }
+      .txm-deck[data-cols="3"] > :nth-child(3n) {
+        --deck-x: -38%;
+        --deck-r: 3deg;
+      }
+      .txm-deck[data-cols="2"] > :nth-child(odd) {
+        --deck-x: 22%;
+        --deck-r: -2deg;
+      }
+      .txm-deck[data-cols="2"] > :nth-child(even) {
+        --deck-x: -22%;
+        --deck-r: 2deg;
       }
     }
   }

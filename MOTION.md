@@ -13,7 +13,7 @@ The site should sell by sight: a visitor should see how an agent works, not only
 | Squarespace | One shared scroll reveal, a small set of easing curves, cards that respond on hover, a rail of large cards, full support for reduced motion | Hero video (we have no footage yet), counting stats (we have no sourced numbers) |
 | Lusion | Very large display type against small text, headings that rise from behind a mask, rolling button labels, one signature visual in the hero, a huge closing call to action, sections that slide over each other | Hijacked scrolling, blocked zoom, sound, a heavy 3D scene, no reduced-motion support |
 
-**Level chosen:** hybrid. A refined base on every section, plus signature moments on the home page: the logo form in the hero, the agent flow, and scroll-linked type in place of card grids. Home sections are built as one idea each, set large, not as rows of identical cards.
+**Level chosen:** hybrid. A refined base on every section, plus signature moments on the home page: the logo form in the hero and closing call, and a scroll-lit statement. Home sections are built as one idea each, set large, not as rows of identical cards.
 
 ## Principles
 
@@ -22,7 +22,7 @@ The site should sell by sight: a visitor should see how an agent works, not only
 3. **Content never depends on motion.** Everything is in the server HTML and readable with JavaScript off, with reduced motion on, and on a slow phone.
 4. **Play once.** Reveals run the first time an element enters the screen and never replay while scrolling up and down. The exception is depth on scroll, which is tied to scroll position by design and settles flat.
 5. **Fast in, calm after.** Entrances are quick and ease out; nothing loops except the logo form and the small scroll hint.
-6. **The page scrolls natively.** No smooth-scroll library and no scroll hijacking.
+6. **The page scrolls natively.** No smooth-scroll library and no scroll hijacking. The one exception is "Soft scroll" below, which only eases mouse-wheel steps.
 
 ## Tokens
 
@@ -83,14 +83,6 @@ Each pattern has one implementation. Reuse it; do not build a second version.
 - **Fallback:** without JavaScript, without WebGL (`data-gl="off"`), if the WebGL context is lost, if the first frame has not arrived after 2.5 seconds, or with reduced motion, the still SVG shows.
 - **Limit:** heroes and closing bands only, so at most two per page. Do not place it behind body content.
 
-### Agent flow (the agent at work)
-
-- **What:** one request travels along a line through the four stations of an agent: Inputs, Agent, Human decision, Systems. The current station is lit, the line fills in Energy Orange-Red behind it, and a yellow packet rides the line. It rests longest at the human decision, the only station drawn in Opportunity Yellow.
-- **Why:** this is the main "show, don't tell" moment. It plays by itself, so there is no card-by-card scrolling to get through, and the eye lands on the point where a person stays in charge.
-- **How:** `<AgentFlow>` in `components/motion/agent-flow.tsx`. It plays only while at least a third of it is on screen; a pause button stops it, and clicking any station opens that one and stops playback. Items can link (`href`).
-- **Where:** the home page uses it to explain the whole offer (platforms and data, AI agents, people decide, teams), each item linking to the page that covers it. Every agent page (`/ai-agents/[slug]`) uses it for that agent, built from its record in `content/agents.ts` (`inputs`, `actions`, `humanDecisionPoints`, `techTags`).
-- **Fallback:** without JavaScript, or with reduced motion, every station is shown at full strength and nothing plays. Under 1024px the stations stack, joined by short connectors.
-
 ### Rail
 
 - **What:** a horizontal row of large cards that scrolls sideways and snaps to each card.
@@ -103,10 +95,32 @@ Each pattern has one implementation. Reuse it; do not build a second version.
 - **Buttons:** on filled and outline buttons the label rolls up and a copy rolls in from below (`.txm-roll`, built into `ButtonLink`). Text links keep the arrow nudge.
 - **Rule:** hover effects only run on devices with a real pointer.
 
-### Drawn line
+### Numbered steps
 
-- **What:** a solid orange line draws from left to right above a row of steps, then the steps rise in.
-- **How:** `<JourneySteps reveal>`.
+- **What:** a process as ruled columns, "1. Title" with one line under it; the columns rise in one after another.
+- **How:** `<NumberedSteps>` in `components/sections/blocks.tsx`, built on `<Reveal stagger>`.
+- **Where:** How we work (home), How it works (AI Agents), How an engagement works and How we vet talent (Flexible Talent).
+
+### Soft scroll
+
+- **What:** a mouse wheel moves the page in steps; the page eases towards where the wheel is heading instead.
+- **How:** `<SmoothScroll>` in `components/motion/smooth-scroll.tsx`, mounted once in `app/layout.tsx`. No library. It only handles wheel steps of 50px or more; trackpads, touch, the keyboard, the scrollbar and anchor links scroll natively, and any of them cancels the easing at once. Areas that scroll by themselves and a locked page (open menu) are left alone.
+- **Reduced motion:** off.
+
+### Logo form draw-in
+
+- **What:** on load the logo form appears as a thin outline that draws itself (1s), then lights up as the WebGL form fades in over the lines and the outline fades out. The form holds still (no breathing, pointer light or scroll response) until it is fully lit. The light-up never starts before the outline has finished drawing: `logo-form.tsx` waits for both the first WebGL frame and the end of the draw animation, then sets `data-lit`, which fades the canvas in (800ms, `HOLD_MS`) and the outline out. This matters on later pages, where the form is ready at once. Every contour of the mark (the outer edge, the three openings, the dot and the pill) draws at the same time as a hairline. While held, the breathing warp is off, so the lit form sits exactly on the outline; the warp then eases in over 2.4s (`BREATH_IN_MS`), after the outline has gone.
+- **How:** the `txm-form-draw` SVG in `components/motion/logo-form.tsx`; timings in `app/globals.css` ("Draw-in").
+- **Fallback:** without JavaScript, without WebGL or with reduced motion there is no outline; the still form shows as before.
+
+### Scroll entrances: Deck, Cascade, Enter
+
+Added Dec 2026 at the owner's request for a more immersive scroll. These are tied to scroll position (CSS `animation-timeline: view()`), so they run in reverse when scrolling up; this is a deliberate exception to "Play once". Each element comes to rest fully visible. CSS for all three is in `app/globals.css` under "Scroll entrances".
+
+- **Deck** (`txm-deck` with `data-cols="2|3"` on a `<Reveal stagger>` grid of real cards): the cards rise in; from 1024px they start as a loose, slightly rotated overlap and spread into the grid. The move is small and eased. It starts once a card is clearly on screen (12% of its pass through the viewport) and finishes near the middle of the screen (46%), with an even ease-in-out so the motion is spread across that scroll; Enter and Cascade use 8% to about 30%. Use only on cards with a solid background, or the overlapping text is unreadable. Where: What we do (home), Our AI solutions, the agent cards on Industry Agents.
+- **Cascade** (`txm-cascade` on a `<Reveal stagger>`): ruled columns rise in one after another. Where: `<NumberedSteps>`, and the model and reason columns on Flexible Talent.
+- **Enter** (`txm-enter`, `txm-enter-side`, `txm-enter-kids`): a block rises in as it comes on screen; the side variant slides in from the left at 1024px and up. Where: every `<SplitSection>` (title from the side, each block of content rising).
+- **Fallback:** browsers without scroll-driven animations get the stepped reveal for Deck and Cascade and a still layout for Enter. Reduced motion: all three are still.
 
 ### Scroll-linked type and layout
 
@@ -114,10 +128,7 @@ CSS scroll-driven animations (`animation-timeline`) in `app/globals.css`, used i
 
 - **Scroll-lit statement** (`<ScrubStatement>` in `components/motion/scroll-type.tsx`): a large sentence whose words brighten one after another as it moves up the screen. One per page.
 - **Step words** (`<StepWords>`, same file): a real sequence set as very large words that start as outlines and fill in, left to right, one after another; each body line rises in after its word. Not scroll-linked: it plays once, on time, when the list comes into view (`Reveal`), so every word always ends complete. Use only for content that is a sequence.
-- **Spotlight index** (`<StackIndex>` in `components/sections/stack-index.tsx`): the service domains as large type rows, top layer first; each row's words drift in and brighten as it passes the middle of the screen. From 768px up.
-- **Coverflow rail** (`<Rail coverflow>`): cards near the edges of the rail shrink slightly and dim; cards fully in view are full size. No 3D turn, so cards never overlap. Driven by the rail's own sideways scroll. From 768px up.
-- **Hours band** (`<FollowTheSun>` in `components/motion/follow-the-sun.tsx`): each delivery hub's working day on one 24-hour axis in the visitor's time zone, with a line at the current time. Not scroll-linked: the bars grow in once, hub after hub, when the band comes into view (`Reveal`), so they never sit half-grown. Under 640px the axis is labelled every six hours. Before the visitor's clock is known (server render), it is drawn in UTC.
-- **Expanding panels** (`<IndustryPanels>` in `components/sections/industry-panels.tsx`): industries as tall photo panels side by side; the one under the pointer or keyboard focus widens. This answers the visitor, it is not scroll-linked. Stacked under 1024px.
+- **Coverflow rail** (`<Rail coverflow>`): cards near the edges of the rail turn away in 3D, hinged on the edge that faces the middle of the rail, and darken while staying opaque; cards fully in view face forward. The hinge means a turning card only gets narrower, so it never swings into its neighbour. Driven by the rail's own sideways scroll. From 768px up.
 
 ### Sheet
 
@@ -156,7 +167,6 @@ CSS scroll-driven animations (`animation-timeline`) in `app/globals.css`, used i
 | Reveal, heading reveal, load-in | Content is visible immediately, no movement |
 | Logo form | Still SVG, no WebGL, no drift |
 | Scroll-linked type and layout | Shown still and complete |
-| Agent flow | Does not play; every station at full strength; stations can still be opened |
 | Rail | Still scrolls; buttons jump without animation |
 | Hover lift and rolling labels | Off |
 | Drawn line | Shown complete |
@@ -165,12 +175,12 @@ CSS scroll-driven animations (`animation-timeline`) in `app/globals.css`, used i
 
 Also:
 - Keyboard focus is always visible, and focus order follows the reading order.
-- Nothing flashes. The only thing that moves by itself for long is the agent flow, which can be paused and stops when it leaves the screen, plus slow background drift.
+- Nothing flashes. The only thing that moves by itself for long is the slow drift of the logo form.
 - Zoom and text selection are never disabled.
 
 ## Performance
 
-- No animation library is installed. Reveals use `IntersectionObserver` plus CSS; the agent flow uses one timer and one `IntersectionObserver`; scroll-linked type and layout is pure CSS; the logo form is an inline SVG plus, on the home hero, one raw WebGL fragment shader.
+- No animation library is installed. Reveals use `IntersectionObserver` plus CSS; scroll-linked type and layout is pure CSS; the logo form is an inline SVG plus, on the home hero, one raw WebGL fragment shader.
 - The WebGL logo form caps the pixel ratio at 1.5 and pauses when it is off screen or the tab is hidden. Its distance field is built once per page in a worker and shared by every form, so it adds no long task to the main thread.
 - The hero headline is real text and appears within the first second; the canvas starts after the page is interactive.
 - Every observer, listener and animation loop is cleaned up when a page is hidden, because Next keeps previous pages mounted.
@@ -178,35 +188,34 @@ Also:
 
 ## Mobile
 
-- Agent flow stations stack, joined by short connectors.
 - Logo form sits behind the text at reduced opacity.
-- The spotlight index and coverflow are still below 768px; the statement, step words and hours band still animate.
+- Coverflow is still below 768px; the statement and step words still animate.
 - Rails use native swipe with snap.
 - Hover effects do not run on touch.
 
 ## Home page script
 
+Sections follow the Phase 1 Final Copy (H-01 to H-11).
+
 | # | Section | Motion |
 |---|---|---|
-| 1 | Hero | Held until ready (hero gate); display headline rises word by word; logo form (WebGL) continuing into section 3; tagline under a hairline rule; load-in; scroll hint |
-| 2 | Client logos (when there are any) | Reveal |
-| 3 | How it works: platforms and data, agents, people decide, teams | Agent flow, every step linking to its page; shares the hero's surface, with no dividing line |
-| 4 | Five domains, one stack | Scroll-lit statement, then spotlight index |
-| 5 | Define. Match. Deploy. | Step words |
-| 6 | Six agents | Coverflow rail |
-| 7 | Industries | Expanding panels |
-| 8 | Hours and delivery models | Hours band; delivery models on one line |
-| 9 | Work and trust | Rows staggered; frameworks |
-| 10 | Closing call | Display-XL headline on deep navy with a dimmer logo form |
-| 11 | Marketplace teaser | Still |
+| 1 | Hero (H-01) | Held until ready (hero gate); display headline rises word by word; logo form (WebGL) continuing past the hero; load-in |
+| 2 | Partner ecosystem (H-02) | Still; shares the hero's surface |
+| 3 | What we do (H-03) | Heading reveal; three cards as a deck |
+| 4 | AI pilots are easy (H-04) | Scroll-lit statement |
+| 5 | AI agents, industry agents, flexible talent, enterprise solutions (H-05 to H-07b) | Two-column sections; Enter |
+| 6 | How we work (H-08) | Numbered steps; Cascade |
+| 7 | Why TalentXM (H-09) | Enter; four titles that open one at a time |
+| 8 | Recognized for innovation (H-10) | Enter |
+| 9 | Closing call (H-11) | Display-XL headline on deep navy with a dimmer logo form |
+
+Removed with the earlier home page and the retired pages (they remain in git history): the agent flow, the spotlight index, the hours band and the expanding industry panels. `<Rail>` and `<StepWords>` are still in the codebase but no page uses them.
 
 ## Roadmap for other pages
 
 Not built yet; apply with the same components.
 
 - **POC Library:** staggered grid; on the POC page, a progress line on the walkthrough timeline tied to the video.
-- **Services:** stack diagram reveal with the current layer highlighted; capability cards staggered.
-- **Industries:** use-case rows revealed in sequence.
 - **Later, with assets:** short self-hosted video loops on POC cards, and shared-element transitions from a card to its page.
 
 ## Adding motion

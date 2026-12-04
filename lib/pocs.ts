@@ -1,6 +1,7 @@
-import { industries } from "@/content/industries";
+import { getAgent } from "@/content/agents";
+import { industryHref } from "@/content/industries";
 import { businessFunctions, pocCategories, pocs, technologies } from "@/content/pocs";
-import type { BusinessFunction, IndustrySlug, Poc, PocCategory, PocCategorySlug, Technology } from "@/content/types";
+import type { BusinessFunction, Poc, PocCategory, PocCategorySlug, Technology } from "@/content/types";
 
 // The only module the UI reads POC data through. When POCs move to a Drive sync,
 // Cloudflare or Sanity, these functions change and the pages do not.
@@ -62,12 +63,10 @@ export function usedTechnologies() {
   return technologies.filter((t) => used.has(t.slug));
 }
 
-export function pocsForAgent(agentSlug: string) {
-  return getPocs().filter((p) => p.agent === agentSlug);
-}
-
-export function pocsForIndustry(slug: IndustrySlug) {
-  return getPocs().filter((p) => p.industries.includes(slug));
+/** The agent a POC demonstrates, linked to its card's section on the Industry Agents page. */
+export function pocAgent(poc: Poc) {
+  const agent = poc.agent ? getAgent(poc.agent) : undefined;
+  return agent ? { name: agent.name, outcome: agent.outcome, href: industryHref(agent.industry) } : undefined;
 }
 
 /** Shared category first, then most shared technologies. */
@@ -90,11 +89,8 @@ export interface PocUseCase {
   href: string;
 }
 
-/** Use cases that reference this POC. The future Use Cases section adds its entries here. */
+/** Use cases that reference this POC. None in Phase 1; the future Use Cases section adds its entries here. */
 export function getPocUseCases(slug: string): PocUseCase[] {
-  return industries.flatMap((ind) =>
-    ind.useCaseRows
-      .filter((r) => r.pocs?.includes(slug))
-      .map((r) => ({ title: r.workflow, context: ind.name, href: `/industries/${ind.slug}#use-cases` })),
-  );
+  void slug;
+  return [];
 }

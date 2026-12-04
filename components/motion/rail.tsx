@@ -20,7 +20,7 @@ export function Rail({
   children,
 }: {
   label: string;
-  /** Cards at the edges of the rail shrink slightly and dim (MOTION.md: "Coverflow rail"). */
+  /** Cards at the edges of the rail turn away in 3D and darken (MOTION.md: "Coverflow rail"). */
   coverflow?: boolean;
   /** `dark` when the rail sits on a deep navy section: the arrows and progress line switch colours. */
   tone?: "light" | "dark";
@@ -36,8 +36,9 @@ export function Rail({
     if (!list) return;
     const max = list.scrollWidth - list.clientWidth;
     setEdges({
-      start: list.scrollLeft <= 2,
-      end: list.scrollLeft >= max - 2,
+      // A few px of slack: snap can settle a little off the exact start or end.
+      start: list.scrollLeft <= 12,
+      end: list.scrollLeft >= max - 12,
       progress: max > 0 ? list.scrollLeft / max : 0,
       visible: list.scrollWidth > 0 ? Math.min(1, list.clientWidth / list.scrollWidth) : 1,
     });
@@ -66,14 +67,21 @@ export function Rail({
     const cards = Array.from(list.children) as HTMLElement[];
     if (cards.length === 0) return;
     // Layout positions (offsetLeft), not on-screen boxes: coverflow scales the cards, which would shrink the step.
-    const padStart = parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0;
-    const current = list.scrollLeft + padStart;
-    const lefts = cards.map((c) => c.offsetLeft);
+    // Scroll position that lines each card up with the rail's start. The first card sits there at 0, so
+    // measuring from it needs no padding or offsetParent maths (which were a few px off and made a
+    // "back" press move only a sliver).
+    const stops = cards.map((c) => c.offsetLeft - cards[0].offsetLeft);
+    const max = list.scrollWidth - list.clientWidth;
+    const current = list.scrollLeft;
+    // A card counts as "before" or "after" only past a margin, so snap rounding never reads as a step.
+    const MARGIN = 40;
     const target =
-      direction === 1 ? lefts.find((l) => l > current + 4) : [...lefts].reverse().find((l) => l < current - 4);
+      direction === 1
+        ? (stops.find((s) => s > current + MARGIN) ?? max)
+        : ([...stops].reverse().find((s) => s < current - MARGIN) ?? 0);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     list.scrollTo({
-      left: target === undefined ? (direction === 1 ? list.scrollWidth : 0) : target - padStart,
+      left: Math.min(max, Math.max(0, target)),
       behavior: reduced ? "auto" : "smooth",
     });
     if (reduced) measure();

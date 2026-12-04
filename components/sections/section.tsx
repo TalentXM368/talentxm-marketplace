@@ -65,3 +65,32 @@ export function SectionHeader({
   );
   return reveal ? <Reveal className={classes}>{content}</Reveal> : <div className={classes}>{content}</div>;
 }
+
+/**
+ * A section as two columns: the H2 on the left, its content on the right. Stacks under 1024px.
+ * The title and each block of content enter on scroll (MOTION.md: "Enter").
+ */
+export function SplitSection({
+  id,
+  titleId,
+  title,
+  tone = "white",
+  className,
+  children,
+}: {
+  id?: string;
+  titleId: string;
+  title: string;
+  tone?: Tone;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Section id={id} tone={tone} labelledBy={titleId} className={className}>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <SectionHeader id={titleId} title={title} inverse={tone === "dark"} className="txm-enter txm-enter-side" />
+        <div className="txm-enter-kids max-w-2xl">{children}</div>
+      </div>
+    </Section>
+  );
+}

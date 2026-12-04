@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { FormSection } from "@/components/forms/form-section";
 import { CopyLinkButton } from "@/components/poc/copy-link-button";
 import { PocAssets } from "@/components/poc/poc-assets";
 import { PocGrid } from "@/components/poc/poc-card";
@@ -10,12 +9,12 @@ import { CheckList } from "@/components/sections/blocks";
 import { Section, SectionHeader } from "@/components/sections/section";
 import { Hero } from "@/components/sections/hero";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getAgent } from "@/content/agents";
-import { formsLive, site } from "@/content/site";
-import type { Poc, TechTag, VideoMoment } from "@/content/types";
+import { site } from "@/content/site";
+import type { Poc, TechCategory, VideoMoment } from "@/content/types";
 import {
   getPoc,
   getPocs,
+  pocAgent,
   pocLabels,
   pocLibraryPath,
   pocPath,
@@ -41,7 +40,7 @@ function Walkthrough({ poc, moments }: { poc: Poc; moments: VideoMoment[] }) {
   );
 }
 
-const groupLabels: Record<TechTag["category"], string> = {
+const groupLabels: Record<TechCategory, string> = {
   ai: "AI",
   integration: "Integration",
   platform: "Platforms",
@@ -69,11 +68,11 @@ export default async function PocPage({ params }: PageProps<"/poc-library/[slug]
   if (!p) notFound();
 
   const path = pocPath(p.slug);
-  const agent = p.agent ? getAgent(p.agent) : undefined;
+  const agent = pocAgent(p);
   // Links to pages that are not open yet (lib/site-lock.ts) are left out of "Where this applies".
-  const agentLink = agent && isOpenPath(`/ai-agents/${agent.slug}`) ? agent : undefined;
+  const agentLink = agent && isOpenPath(agent.href) ? agent : undefined;
   const techs = pocTechnologies(p);
-  const techGroups = (Object.keys(groupLabels) as TechTag["category"][])
+  const techGroups = (Object.keys(groupLabels) as TechCategory[])
     .map((g) => ({ g, items: techs.filter((t) => t.group === g) }))
     .filter((x) => x.items.length > 0);
   const useCases = getPocUseCases(p.slug).filter((u) => isOpenPath(u.href));
@@ -88,9 +87,6 @@ export default async function PocPage({ params }: PageProps<"/poc-library/[slug]
         lede={p.summary}
         image="/images/neural-bg.webp"
         primary={{ label: "Watch the POC", href: "#poc-video" }}
-        secondary={
-          formsLive ? { label: agent ? "Request an Agent Pilot" : "Discuss This Workflow", href: "#request" } : undefined
-        }
         breadcrumbs={[
           { label: "POC Library", href: pocLibraryPath },
           { label: p.title, href: path },
@@ -183,7 +179,7 @@ export default async function PocPage({ params }: PageProps<"/poc-library/[slug]
             {agentLink && (
               <li>
                 <Link
-                  href={`/ai-agents/${agentLink.slug}`}
+                  href={agentLink.href}
                   className="txm-card group flex h-full flex-col p-6"
                 >
                   <span className="txm-small font-semibold text-txm-subtle">AI agent</span>
@@ -191,7 +187,7 @@ export default async function PocPage({ params }: PageProps<"/poc-library/[slug]
                     {agentLink.name}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
-                  <span className="txm-small mt-1 text-txm-slate">{agentLink.outcomeLine}</span>
+                  <span className="txm-small mt-1 text-txm-slate">{agentLink.outcome}</span>
                 </Link>
               </li>
             )}
@@ -208,25 +204,6 @@ export default async function PocPage({ params }: PageProps<"/poc-library/[slug]
             ))}
           </ul>
         </Section>
-      )}
-
-      {agent ? (
-        <FormSection
-          id="request"
-          formId="F-02"
-          sourcePage={path}
-          defaults={{ agent: agent.slug }}
-          title={`Run ${agent.name} on your workflow.`}
-          description="Tell us about your systems and timeline. We will scope a pilot with agreed measures and human decision points."
-        />
-      ) : (
-        <FormSection
-          id="request"
-          formId="F-01"
-          sourcePage={path}
-          title="Want this on your systems?"
-          description="Tell us about the workflow and the systems involved. We will reply with how we would scope it."
-        />
       )}
 
       {related.length > 0 && (

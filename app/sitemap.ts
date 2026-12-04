@@ -1,33 +1,23 @@
 import type { MetadataRoute } from "next";
-import { agents } from "@/content/agents";
-import { industries } from "@/content/industries";
+import { industryAgentsPath } from "@/content/industries";
 import { legalPages } from "@/content/legal";
 import { getPocs, pocLibraryPath, pocPath } from "@/lib/pocs";
-import { serviceDomains } from "@/content/services";
 import { site } from "@/content/site";
 import { isOpenPath } from "@/lib/site-lock";
 
-// Built from the content files. Filtered catalogue URLs and noindex pages are excluded (Architecture S7).
-const lastModified = "2026-10-19";
+// The Phase 1 pages, the legal pages and the POC Library. Noindex pages are excluded.
+const lastModified = "2026-12-04";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
-    "/services",
-    ...serviceDomains.map((d) => `/services/${d.slug}`),
     "/ai-agents",
-    ...agents.map((a) => `/ai-agents/${a.slug}`),
-    "/industries",
-    ...industries.map((i) => `/industries/${i.slug}`),
+    industryAgentsPath,
+    "/flexible-talent",
+    "/about",
+    "/contact",
     pocLibraryPath,
     ...getPocs().map((p) => pocPath(p.slug)),
-    "/flexible-talent",
-    "/work",
-    "/about",
-    "/trust",
-    "/careers",
-    "/contact",
-    "/marketplace",
     ...legalPages.map((p) => `/legal/${p.slug}`),
   ];
 

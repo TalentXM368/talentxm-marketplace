@@ -1,34 +1,32 @@
-import { Suspense } from "react";
-import Link from "next/link";
-import { ArrowRight, Mail, MapPin, MessageCircle } from "lucide-react";
-import { ContactForm } from "@/components/forms/contact-form";
+import { ArrowUpRight, CalendarDays, Mail, MapPin, Phone } from "lucide-react";
 import { LeadForm } from "@/components/forms/lead-form";
-import { JourneySteps } from "@/components/sections/blocks";
 import { Hero } from "@/components/sections/hero";
-import { Section, SectionHeader } from "@/components/sections/section";
 import { JsonLd } from "@/components/seo/json-ld";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
+// Contact page, sections C-01 to C-08 of the Phase 1 Final Copy.
+
 export const metadata = pageMetadata({
-  title: "Discuss Your AI Priority",
+  title: "Talk to TalentXM · Contact Us",
   description:
-    "Tell TalentXM about the workflow you want to change. A named person will reply and suggest where to start.",
+    "Tell us what you want to automate, build or staff. A TalentXM team member replies with clear next steps.",
   path: "/contact",
+  absoluteTitle: true,
 });
 
-const nextSteps = [
-  { title: "We read it", body: "A named person on our team reads your message and checks who is best placed to reply." },
-  { title: "We reply", body: "You hear from that person directly, with questions or a suggested time to talk." },
-  { title: "We map it", body: "On the first call we map the workflow, the systems and what a good outcome looks like." },
-];
+const contactLink = "txm-focus txm-body text-txm-accent underline underline-offset-2 hover:text-txm-base";
+const icon = "h-5 w-5 text-txm-accent";
 
-const otherRoutes = [
-  { label: "Request an agent pilot", detail: "Start from one of the validated agents", href: "/ai-agents#request-pilot" },
-  { label: "Structure my team", detail: "Specialists, pods or managed services", href: "/flexible-talent#structure-my-team" },
-  { label: "Join the talent network", detail: "For specialists and candidates", href: "/careers#join" },
-  { label: "Employer early access", detail: "The upcoming talent marketplace", href: "/marketplace#employers" },
-];
+function Way({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+  return (
+    <div className="border-t border-txm-line pt-6">
+      {icon}
+      <h3 className="mt-3 font-semibold text-txm-ink">{title}</h3>
+      <div className="txm-body mt-1 text-txm-slate">{children}</div>
+    </div>
+  );
+}
 
 export default function ContactPage() {
   return (
@@ -37,86 +35,79 @@ export default function ContactPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "ContactPage",
-          name: "Discuss Your AI Priority",
+          name: "Talk to TalentXM",
           url: `${site.url}/contact`,
         }}
       />
       <Hero
-        eyebrow="Contact"
-        title="Discuss your AI priority."
-        lede="Tell us the workflow you want to change and the systems involved. A named person will reply."
-        image="/images/office-bg.webp"
+        title="Let's talk about your next move with AI"
+        lede="Tell us what you want to automate, build or staff. We will reply within one business day."
         breadcrumbs={[{ label: "Contact", href: "/contact" }]}
       />
 
-      <Section labelledBy="next-title">
-        <SectionHeader id="next-title" title="Three steps after you send this." />
-        <div className="mt-12">
-          <JourneySteps steps={nextSteps} />
-        </div>
-      </Section>
-
-      <section id="discuss" aria-labelledby="form-title" className="txm-section txm-section-light">
-        <div className="txm-container grid gap-10 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-          <div className="rounded-2xl border border-txm-line bg-white p-6 shadow-txm-card md:p-8">
-            <h2 id="form-title" className="txm-h3 mb-6 text-txm-ink">
-              Your priority
+      <div className="txm-section txm-section-light">
+        <div className="txm-container grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16">
+          <section aria-labelledby="form-title">
+            <h2 id="form-title" className="txm-h2 text-txm-ink">
+              Send us a message
             </h2>
-            <Suspense fallback={<LeadForm formId="F-01" sourcePage="/contact" />}>
-              <ContactForm />
-            </Suspense>
-          </div>
+            <div className="mt-8 rounded-2xl border border-txm-line bg-white p-6 shadow-txm-card md:p-8">
+              <LeadForm formId="F-01" sourcePage="/contact" />
+            </div>
+          </section>
 
-          <aside className="space-y-4" aria-label="Other ways to reach us">
-            <div className="border-t border-txm-line pt-6">
-              <Mail className="h-5 w-5 text-txm-accent" aria-hidden="true" />
-              <p className="mt-3 font-semibold text-txm-ink">Email</p>
-              <a href={`mailto:${site.email}`} className="txm-focus txm-small text-txm-accent hover:text-txm-base">
-                {site.email}
-              </a>
+          <section aria-labelledby="other-title">
+            <h2 id="other-title" className="txm-h3 text-txm-ink">
+              Prefer another way?
+            </h2>
+            <div className="mt-8 space-y-6">
+              <Way icon={<Mail className={icon} aria-hidden="true" />} title="Email">
+                <a href={`mailto:${site.email}`} className={contactLink}>
+                  {site.email}
+                </a>
+              </Way>
+              <Way icon={<Phone className={icon} aria-hidden="true" />} title="Phone">
+                <a href={site.phone.href} className={contactLink}>
+                  {site.phone.display}
+                </a>
+              </Way>
+              <Way icon={<MapPin className={icon} aria-hidden="true" />} title="Where we work">
+                Headquartered in Columbus, Ohio, with teams across the US, LATAM and India.
+              </Way>
+              <div className="border-t border-txm-line pt-6">
+                <a
+                  href={site.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="txm-focus inline-flex items-center gap-2 font-semibold text-txm-accent hover:text-txm-base"
+                >
+                  Follow TalentXM on LinkedIn
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
             </div>
-            <div className="border-t border-txm-line pt-6">
-              <MessageCircle className="h-5 w-5 text-txm-accent" aria-hidden="true" />
-              <p className="mt-3 font-semibold text-txm-ink">WhatsApp</p>
-              <a
-                href={site.whatsapp.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="txm-focus txm-small text-txm-accent hover:text-txm-base"
-              >
-                {site.whatsapp.display}
-              </a>
-            </div>
-            <div className="border-t border-txm-line pt-6">
-              <MapPin className="h-5 w-5 text-txm-accent" aria-hidden="true" />
-              <p className="mt-3 font-semibold text-txm-ink">Location</p>
-              <p className="txm-small text-txm-slate">
-                {site.location}, United States. Delivery across {site.regions}.
-              </p>
-            </div>
-
-            <div className="border-t border-txm-line pt-2">
-              <p className="txm-small font-semibold px-4 pt-4 pb-2 text-txm-subtle">Other routes</p>
-              <ul>
-                {otherRoutes.map((r) => (
-                  <li key={r.href}>
-                    <Link
-                      href={r.href}
-                      className="txm-focus group flex items-center justify-between gap-3 rounded-xl px-4 py-3 hover:bg-slate-50"
-                    >
-                      <span>
-                        <span className="block text-sm font-semibold text-txm-ink">{r.label}</span>
-                        <span className="block text-xs text-txm-subtle">{r.detail}</span>
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-txm-subtle" aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </aside>
+          </section>
         </div>
-      </section>
+
+        {/* Shown once the Zoho Bookings link is set in content/site.ts (C-08). */}
+        {site.bookingUrl && (
+          <section aria-labelledby="booking-title" className="txm-container mt-16">
+            <div className="border-t border-txm-line pt-8">
+              <CalendarDays className={icon} aria-hidden="true" />
+              <h3 id="booking-title" className="mt-3 font-semibold text-txm-ink">
+                Book a call
+              </h3>
+              <p className="txm-body mt-1 text-txm-slate">Pick a time that suits you.</p>
+              <iframe
+                src={site.bookingUrl}
+                title="Book a call with TalentXM"
+                loading="lazy"
+                className="mt-6 h-[720px] w-full rounded-2xl border border-txm-line bg-white"
+              />
+            </div>
+          </section>
+        )}
+      </div>
     </>
   );
 }

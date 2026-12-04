@@ -9,10 +9,30 @@ import { cn } from "@/lib/cn";
 const defaultIntensity = { hero: 0.8, closing: 0.55, soft: 0.85 } as const;
 
 /**
+ * Each closed contour of the mark as its own path, so the draw-in traces all of them at once
+ * instead of one after another. A relative "m" after "Z" starts from the previous contour's start point.
+ */
+const drawPaths = markPaths.flatMap((d) => {
+  let x = 0;
+  let y = 0;
+  return d
+    .split(/z/i)
+    .filter((part) => part.trim())
+    .map((part) => {
+      const [dx, dy] = (part.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+      x += dx;
+      y += dy;
+      const rest = part.replace(/^\s*m\s*-?\d*\.?\d+\s*,?\s*-?\d*\.?\d+/, "");
+      return `M${x},${y}${rest}Z`;
+    });
+});
+
+/**
  * The logo form (MOTION.md: "Logo form"): the TalentXM mark at hero scale, its brand colours
  * blending inside it and glowing against deep navy.
  *
- * It is drawn in WebGL from the first frame: it breathes, catches light from the pointer and recedes
+ * It opens as an outline that draws itself, then lights up: the WebGL form fades in over the lines.
+ * It is drawn in WebGL: it breathes, catches light from the pointer and recedes
  * as the page scrolls. An inline SVG is always in the HTML but stays hidden while WebGL starts (CSS,
  * `scripting: enabled`); it shows only without JavaScript, without WebGL (`data-gl="off"`) and with
  * reduced motion. `data-gl` is also what `HeroGate` waits for before the hero text comes in.
@@ -45,24 +65,38 @@ export function LogoForm({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const fallBack = () => root.setAttribute("data-gl", "off");
-    const stop = startLogoForm({
+    let cancelled = false;
+    const form = startLogoForm({
       root,
       box,
       canvas,
       intensity: strength,
-      onReady: () => root.setAttribute("data-gl", "on"),
+      onReady: () => {
+        root.setAttribute("data-gl", "on");
+        // Light up only once the outline has finished drawing, however early WebGL is ready.
+        const drawing = Array.from(box.querySelectorAll(".txm-form-draw path")).flatMap((path) =>
+          path.getAnimations().map((animation) => animation.finished),
+        );
+        Promise.allSettled(drawing).then(() => {
+          if (cancelled) return;
+          root.setAttribute("data-lit", "");
+          form?.light();
+        });
+      },
       onLost: fallBack,
     });
-    if (!stop) fallBack();
+    if (!form) fallBack();
     // If the first frame has not arrived after a moment, show the still form rather than nothing.
     const guard = window.setTimeout(() => {
       if (root.getAttribute("data-gl") !== "on") fallBack();
     }, 2500);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(guard);
-      stop?.();
+      form?.stop();
       root.removeAttribute("data-gl");
+      root.removeAttribute("data-lit");
     };
   }, [strength]);
 
@@ -78,6 +112,13 @@ export function LogoForm({
     >
       <canvas ref={canvasRef} className="txm-form-canvas" />
       <div ref={boxRef} className="txm-form-box" style={{ aspectRatio: `${w} / ${h}` }}>
+        {/* No non-scaling-stroke here: in Chrome it breaks the pathLength dashes and leaves gaps in the line. */}
+        {/* The outline that draws first; the lit form then comes in over it (MOTION.md: "Logo form"). */}
+        <svg viewBox={`${x} ${y} ${w} ${h}`} className="txm-form-draw" focusable="false">
+          {drawPaths.map((d) => (
+            <path key={d} d={d} pathLength={1} />
+          ))}
+        </svg>
         <svg viewBox={`${x} ${y} ${w} ${h}`} className="txm-form-svg" focusable="false">
           <defs>
             <linearGradient id={id("blend")} x1="0.1" y1="0.15" x2="0.95" y2="0.9">

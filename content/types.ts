@@ -1,5 +1,4 @@
-// Content model for Phase 1. Field names mirror the Sanity schemas in the
-// Architecture & Sitemap doc (A4) so the move to a CMS is a data swap.
+// Content model for Phase 1, following the Phase 1 Final Copy document.
 
 export type IconName =
   | "layers"
@@ -48,58 +47,27 @@ export interface Seo {
 
 export interface Faq {
   q: string;
+  /** Plain text, also used for the FAQ schema. */
   a: string;
+  /** Rendered in place of `a` when the answer carries a link. */
+  rich?: React.ReactNode;
 }
 
-export type EvidenceLevel = "tested" | "designed" | "experience";
+export type TechCategory = "platform" | "integration" | "ai" | "standard";
 
-export interface TechTag {
-  category: "platform" | "integration" | "ai" | "standard";
-  name: string;
-  evidenceLevel: EvidenceLevel;
-}
+export type IndustrySlug = "healthcare" | "manufacturing" | "finance-procurement" | "staffing-talent";
 
-export type IndustrySlug = "healthcare" | "manufacturing";
+export type FormId = "F-01";
 
-export type FormId = "F-01" | "F-02" | "F-03" | "F-04" | "F-05";
-
-export interface Capability {
-  name: string;
-  anchor: string;
-  description: string;
-}
-
-export interface ServiceDomain {
-  slug: string;
-  name: string;
-  /** Mega-menu column heading. */
-  menuLabel: string;
-  icon: IconName;
-  /** Position in the Enterprise AI stack, 1 = foundation. */
-  stackLayer: 1 | 2 | 3 | 4 | 5;
-  summary: string;
-  hero: { eyebrow: string; title: string; lede: string };
-  stackPosition: string;
-  capabilities: AtLeastThree<Capability>;
-  platforms: TechTag[];
-  connectsToAi: string;
-  relatedAgents: string[];
-  relatedIndustries: IndustrySlug[];
-  deliveryModels: string[];
-  faqs: Faq[];
-  primaryForm: Extract<FormId, "F-01" | "F-03">;
-  seo: Seo;
-}
-
-export type AgentStatus = "available" | "pilot" | "validated-poc" | "concept";
-
-export type AgentType = "AI Agent" | "ML Model + assistant" | "Solution Accelerator";
-
-export interface HumanDecisionPoint {
-  step: string;
-  who: string;
-  why: string;
-}
+/** Stage labels set by Product (Phase 1 Final Copy, P-04), in order of maturity. */
+export type AgentStage =
+  | "in-development"
+  | "poc-in-progress"
+  | "ready-for-demo"
+  | "demo-completed"
+  | "internal-deployment"
+  | "production-deployment"
+  | "commercially-available";
 
 export interface VideoAsset {
   title: string;
@@ -109,91 +77,29 @@ export interface VideoAsset {
   duration?: string;
 }
 
+/** One card on the Industry Agents page (P-03): name, stage, what it does, what it is built to change. */
 export interface Agent {
   slug: string;
   name: string;
-  agentType: AgentType;
-  status: AgentStatus;
-  statusEvidence: string;
-  icon: IconName;
-  /** Empty for cross-industry agents. */
-  industries: IndustrySlug[];
-  businessFunction: string;
-  outcomeLine: string;
-  summary: string;
-  intendedUser: string;
-  inputs: string[];
-  actions: AtLeastThree<string>;
-  doesNot: AtLeastTwo<string>;
-  currentWorkflow: AtLeastTwo<string>;
-  assistedWorkflow: AtLeastTwo<string>;
-  humanDecisionPoints: AtLeastOne<HumanDecisionPoint>;
-  securityControls: string[];
-  evaluationMeasures: string[];
-  techTags: TechTag[];
-  deploymentOptions: string[];
-  demoVideo?: VideoAsset;
-  faqs: Faq[];
-  seo: Seo;
-}
-
-export interface UseCaseRow {
-  workflow: string;
-  status: AgentStatus;
-  systems: string;
-  control: string;
-  deliveryModel: string;
-  measures: string;
-  /** POC slugs that demonstrate this workflow. */
-  pocs?: string[];
+  stage: AgentStage;
+  industry: IndustrySlug;
+  does: string;
+  outcome: string;
 }
 
 export interface Industry {
   slug: IndustrySlug;
   name: string;
-  icon: IconName;
-  image: string;
-  summary: string;
-  hero: { eyebrow: string; title: string; lede: string };
-  useCaseIntro: string;
-  useCaseRows: AtLeastOne<UseCaseRow>;
-  featuredAgents: string[];
-  standards: string[];
-  notClaimed: AtLeastOne<string>;
-  pod: { lead: string; roles: string[]; note: string };
-  faqs: Faq[];
-  seo: Seo;
+  intro: string;
+  /** Shown after the cards as "Coming next: …". */
+  comingNext?: string[];
 }
 
 export interface DeliveryModel {
   slug: string;
   name: string;
-  group: "talent-led" | "outcome-led";
   icon: IconName;
-  buyerNeed: string;
-  ownership: string;
   description: string;
-}
-
-export interface TrustItem {
-  statement: string;
-  detail: string;
-  state: "held" | "in-progress";
-  /** ISO date. Must be reviewed within 90 days. */
-  reviewedAt: string;
-}
-
-export type EvidenceLabel = "Validated POC" | "Client Outcome" | "Internal Build";
-
-export interface EvidenceItem {
-  slug: string;
-  title: string;
-  label: EvidenceLabel;
-  agent: string;
-  summary: string;
-  validationSummary: string;
-  engagementModel: string;
-  poc?: string;
 }
 
 /** Industry folders in the POC Drive library. */
@@ -224,7 +130,7 @@ export interface BusinessFunction {
 export interface Technology {
   slug: string;
   name: string;
-  group: TechTag["category"];
+  group: TechCategory;
 }
 
 export interface PresentationAsset {
@@ -247,7 +153,7 @@ export interface Poc {
   /** Industry filters on the POC library. Empty for cross-industry POCs, which are found by function. */
   categories: PocCategorySlug[];
   functions: BusinessFunctionSlug[];
-  /** Links the POC to the industry pages. */
+  /** Links the POC to the sections of the Industry Agents page. */
   industries: IndustrySlug[];
   /** Agent slug, when the POC demonstrates a catalogue agent. */
   agent?: string;
@@ -272,30 +178,4 @@ export interface NavLink {
   label: string;
   href: string;
   description?: string;
-}
-
-export interface MegaMenuColumn {
-  heading: string;
-  href: string;
-  links: NavLink[];
-}
-
-export interface Testimonial {
-  quote: string;
-  role: string;
-  organisation: string;
-  /** Recorded permission to publish. Required before the quote can render. */
-  permissionRecord: string;
-}
-
-export interface ClientLogo {
-  name: string;
-  src: string;
-  permissionRecord: string;
-}
-
-export interface Stat {
-  value: string;
-  label: string;
-  source: string;
 }

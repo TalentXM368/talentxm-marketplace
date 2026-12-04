@@ -128,7 +128,7 @@ Small text needs 4.5:1; large text and icons need 3:1.
 ### Gradient
 
 - **The brand colours blend only inside the logo**: the gradient logo files and the logo form (`components/motion/logo-form.tsx`), as on the brand essence board. Orange → yellow → teal is never a fill for UI: not on buttons, icon tiles, panels, bars or backgrounds.
-- **UI uses solid colour.** Filled buttons on deep navy, including the floating contact button and the header call to action, are white with navy text: the highest contrast, and the brand colours stay accents. Highlighted items use one solid colour: Opportunity Yellow for the human decision stage, Opportunity Yellow for the current domain in the stack index, Trust Blue for the lead layer in the pod diagram, orange for thin accent lines.
+- **UI uses solid colour.** Filled buttons on deep navy, including the header call to action, are white with navy text: the highest contrast, and the brand colours stay accents. Highlighted items use one solid colour: Opportunity Yellow for the human decision stage, Opportunity Yellow for the current domain in the stack index, Trust Blue for the lead layer in the pod diagram, orange for thin accent lines.
 - **Dark sections are flat deep navy.** There is no background mesh.
 - **Allowed exception:** a dark fade over a photo where text sits on it (industry cards), because it is there for legibility, not decoration.
 - **Logo form:** the mark at hero scale with the brand colours blending inside it. See `MOTION.md`, "Logo form".
@@ -179,18 +179,18 @@ Carried over from the previous design system; the slides do not change them.
 
 ## Components
 
-- **Buttons are pills** (fully rounded). Primary: on light, Trust Blue fill with white text; on dark, white fill with deep navy text (hover: Neutral Base); on orange, deep navy fill. The header call to action and the floating contact button are white pills. See `components/ui/button.tsx`.
+- **Buttons are pills** (fully rounded). Primary: on light, Trust Blue fill with white text; on dark, white fill with deep navy text (hover: Neutral Base); on orange, deep navy fill. The header call to action is a white pill. See `components/ui/button.tsx`.
 - **Secondary button:** outline; navy-tinted border on light, white border on dark.
 - **Text link button:** `text-txm-accent` on light (hover navy), `text-txm-yellow` on dark (hover white).
 - **Eyebrow:** `txm-eyebrow` plus `text-txm-accent` on light or `text-txm-yellow` on dark.
 - **Icon tile:** deep navy with a white icon on light surfaces; a faint white tile with a yellow icon on dark panels (`tone="on-dark"`). No gradient (`components/ui/icon.tsx`).
 - **Cards:** `.txm-card`, white on cream or white sections.
-- **Status chips** (`components/signature/signature.tsx`): Validated POC uses the navy tint. Available (emerald), Pilot (sky) and Concept (slate) are functional status colours, not brand colours.
+- **Stage chips** (`components/signature/signature.tsx`): one per Product stage label, deepening as an agent matures: In Development (slate), POC in Progress (bright surface), Ready for Demo (navy tint), Demo Completed (sky), Internal Deployment (soft teal), Production Deployment (emerald tint), Commercially Available (solid emerald). Slate, sky and emerald are functional status colours, not brand colours.
 
 ## Not brand-controlled
 
 - POC videos, thumbnails and embedded decks keep their own styling. POC data is read only through `lib/pocs.ts`.
-- Form error (red) and success (emerald) states, and the WhatsApp green dot.
+- Form error (red) and success (emerald) states.
 - Neutral greys from Tailwind's `slate` scale for input borders, hover fills and tech pills.
 - Background photos in `public/images/` predate this brand. Heroes no longer use them; they show the logo form instead (`components/motion/logo-form.tsx`).
 

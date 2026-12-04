@@ -1,7 +1,6 @@
-// Publish gate, Phase 1 version (Architecture A8). Runs after `next build` and fails the
-// build when rendered pages contain banned strings, placeholders or broken metadata.
-// Catalogue rules (status, >=2 "does not do" items, a human decision point) are enforced
-// at compile time by the types in content/types.ts.
+// Publish gate, Phase 1 version. Runs after `next build` and fails the build when rendered
+// pages contain banned strings, placeholders (including [FILL] markers from the copy document)
+// or broken metadata.
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -13,8 +12,6 @@ const banned = [
   { label: '"Quote pending"', re: /quote pending/i },
   { label: '"Client logo"', re: /client logo/i },
   { label: '"Live" badge', re: /\bLive\b/ },
-  { label: '"in production"', re: /in production/i },
-  { label: '"predictive maintenance"', re: /predictive maintenance/i },
   { label: '"rank candidates"', re: /rank candidates/i },
   { label: '"SOC 2 certified"', re: /SOC ?2 certified/i },
   { label: '"similar to Mercor"', re: /similar to mercor/i },

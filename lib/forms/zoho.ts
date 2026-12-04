@@ -2,7 +2,7 @@ import type { FormId } from "@/content/types";
 import { formConfigs } from "@/lib/forms/config";
 import { formMeta } from "@/lib/forms/schemas";
 
-// Creates a Lead in TalentXM's Zoho CRM from a website form (F-01…F-04).
+// Creates a Lead in TalentXM's Zoho CRM from the contact form (F-01).
 // Server only: imported by app/api/forms/[formId]/route.ts, never by a client component.
 //
 // Environment (Vercel → Settings → Environment Variables; .env.local for `next dev`):
@@ -67,7 +67,7 @@ async function accessToken(force = false): Promise<ZohoAuth | null> {
   return refreshing;
 }
 
-const coreFields = new Set(["name", "email", "company", "role", "consent", "sourcePage", "website"]);
+const coreFields = new Set(["name", "email", "company", "role", "sourcePage", "website"]);
 
 /** The answers that have no Lead field of their own, as "Label: answer" lines, with select values shown by label. */
 function describe(formId: FormId, values: Record<string, unknown>): string {
@@ -81,7 +81,6 @@ function describe(formId: FormId, values: Record<string, unknown>): string {
     const shown = field.options?.find((o) => o.value === raw)?.label ?? raw;
     lines.push(field.type === "textarea" ? `\n${field.label}\n${shown}\n` : `${field.label}: ${shown}`);
   }
-  lines.push("", "Consent to be contacted: yes");
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 30_000);
 }
 

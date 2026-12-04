@@ -1,56 +1,21 @@
-import { FollowTheSun } from "@/components/motion/follow-the-sun";
-import { JourneySteps } from "@/components/sections/blocks";
-import { InfoCard } from "@/components/sections/cards";
 import { CTABand } from "@/components/sections/cta-band";
 import { Hero } from "@/components/sections/hero";
-import { Section, SectionHeader } from "@/components/sections/section";
+import { SplitSection } from "@/components/sections/section";
 import { JsonLd } from "@/components/seo/json-ld";
-import { deliveryRegions } from "@/content/delivery";
 import { site } from "@/content/site";
-import { partnershipsVsExperience } from "@/content/trust";
 import { organizationLd, pageMetadata } from "@/lib/seo";
 
+// About page, section C-09 of the Phase 1 Final Copy. No leadership section.
+
 export const metadata = pageMetadata({
-  title: "About TalentXM",
+  title: "About TalentXM · AI-Native Enterprise Services",
   description:
-    "TalentXM is the enterprise AI services brand of BlockTXM Inc., delivering platforms, integration, AI agents and teams from Columbus, Ohio.",
+    "TalentXM is an AI-native services company headquartered in Columbus, Ohio, with delivery teams across the US, LATAM and India.",
   path: "/about",
+  absoluteTitle: true,
 });
 
-const beliefs = [
-  {
-    icon: "compass" as const,
-    title: "Start from the work, not the role.",
-    body: "Outcomes are scoped before people are assigned. Teams are shaped to the work, not the other way round.",
-  },
-  {
-    icon: "target" as const,
-    title: "Senior thinking and senior delivery.",
-    body: "Every engagement has a named lead who owns the outcome and a team that delivers every week.",
-  },
-  {
-    icon: "sparkles" as const,
-    title: "AI work, not AI theatre.",
-    body: "Agents and teams work inside real workflows. We report against measures, not launch announcements.",
-  },
-  {
-    icon: "handshake" as const,
-    title: "Peer to peer, not vendor to client.",
-    body: "We work as part of your team, and hand over the recipes and runbooks when our part is done.",
-  },
-];
-
-const howWeWork = [
-  { title: "Listen", body: "We start with the brief, the constraints and the people closest to the work." },
-  { title: "Match", body: "We bring the platforms, integrations, agents and people that fit the workflow." },
-  { title: "Deliver", body: "Fortnightly readouts against agreed measures, and documentation you keep." },
-];
-
-const ecosystem = [
-  { name: "TalentXM", body: "Enterprise AI services, agents and delivery teams." },
-  { name: "TravelXM", body: "Experiences and travel ventures inside the XM ecosystem." },
-  { name: "WellnessXM", body: "Wellness and longevity ventures inside the XM ecosystem." },
-];
+const lede = "txm-lede text-txm-slate";
 
 export default function AboutPage() {
   return (
@@ -58,106 +23,41 @@ export default function AboutPage() {
       <JsonLd data={organizationLd} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "AboutPage", name: "About TalentXM", url: `${site.url}/about` }} />
       <Hero
-        eyebrow="About TalentXM"
-        title="A services firm for enterprise AI."
-        lede="TalentXM is the operating brand of BlockTXM Inc., based in Columbus, Ohio, with delivery teams across the US, LATAM and India."
-        image="/images/office-bg.webp"
-        primary={site.primaryCta}
+        title="An AI-native enterprise services company"
+        lede="TalentXM helps enterprise and mid-market teams put AI to work inside their operations. We design, build and run AI agents, deliver enterprise solutions from data engineering to ERP, and provide flexible talent and delivery models so the right skills are in place to scale them."
         breadcrumbs={[{ label: "About", href: "/about" }]}
       />
 
-      <Section labelledBy="story-title">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <SectionHeader id="story-title" align="left" title="Why we started TalentXM." />
-          <div className="txm-prose max-w-none">
-            <p>
-              TalentXM began inside the XM ecosystem because the people building AI work kept meeting the same
-              problem: the right team to deliver it was hard to find. Resumes did not match outcomes, and roles did
-              not match the work.
-            </p>
-            <p>
-              So we built a different model. A senior lead owns the brief. A small team delivers. Specialists join
-              when the work needs them, and integrations and agents take on the repeat work. The team you bring in
-              stays until the engagement is done.
-            </p>
-            <p>
-              Today that model covers the full path, from the platforms and data that AI depends on to the agents
-              and the teams that run them.
-            </p>
-          </div>
-        </div>
-      </Section>
+      <SplitSection titleId="story-title" title="Our story">
+        <p className={lede}>
+          We began in staffing and grew into AI-enabled capability transformation. That shapes how we work: every
+          engagement pairs technology with the people who run it, from fractional experts to dedicated delivery teams.
+        </p>
+      </SplitSection>
 
-      <Section tone="light" labelledBy="beliefs-title">
-        <SectionHeader id="beliefs-title" title="What we believe." />
-        <div className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2">
-          {beliefs.map((b) => (
-            <InfoCard key={b.title} icon={b.icon} title={b.title} body={b.body} />
-          ))}
-        </div>
-      </Section>
+      <SplitSection tone="dark" titleId="mission-title" title="Our mission">
+        <p className="txm-h3 text-white">Make AI work in everyday operations, with the people to run it.</p>
+      </SplitSection>
 
-      <Section labelledBy="how-title">
-        <SectionHeader id="how-title" title="Listen. Match. Deliver." />
-        <div className="mt-12">
-          <JourneySteps steps={howWeWork} />
-        </div>
-      </Section>
+      <SplitSection tone="light" titleId="where-title" title="Where we work">
+        <p className={lede}>
+          Headquartered in Columbus, Ohio, TalentXM delivers with teams across the United States, Latin America and
+          India. We serve healthcare, manufacturing, logistics, finance and retail organizations.
+        </p>
+      </SplitSection>
 
-      <Section tone="dark" labelledBy="where-title" className="border-t border-white/10">
-        <SectionHeader
-          id="where-title"
-          inverse
-          title="Led from Columbus, Ohio. Delivered across the US, LATAM and India."
-        />
-        <div className="mt-14">
-          <FollowTheSun regions={deliveryRegions} />
-        </div>
-      </Section>
-
-      <Section id="partners" tone="light" labelledBy="partners-title">
-        <div className="grid gap-12 lg:grid-cols-2">
-          <SectionHeader
-            id="partners-title"
-            align="left"
-            title="Partnerships, and the platforms we know."
-            description="We keep formal partnerships separate from delivery experience, so you know which is which."
-          />
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="border-t border-txm-line pt-6">
-              <h3 className="txm-card-title text-txm-ink">Partnerships</h3>
-              <ul className="txm-small mt-3 space-y-2 text-txm-slate">
-                {partnershipsVsExperience.partnerships.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="border-t border-txm-line pt-6">
-              <h3 className="txm-card-title text-txm-ink">Delivery experience</h3>
-              <ul className="txm-small mt-3 space-y-2 text-txm-slate">
-                {partnershipsVsExperience.experience.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      <Section labelledBy="ecosystem-title">
-        <SectionHeader id="ecosystem-title" title="Part of a wider group." />
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {ecosystem.map((e) => (
-            <InfoCard key={e.name} title={e.name} body={e.body} size="md" />
-          ))}
-        </div>
-      </Section>
+      <SplitSection id="partners" titleId="partners-title" title="Partners and recognition">
+        <p className={lede}>
+          We work with the platforms our clients run on. TalentXM is a member of Anthropic&apos;s Claude Partner
+          Network and a Workato Silver Partner, and won Workato&apos;s Partner Agentic Hackathon Excellence in
+          Innovation award.
+        </p>
+      </SplitSection>
 
       <CTABand
-        title="Work with us."
-        description="Tell us what you are trying to deliver, or join the talent network."
+        title="Let's work together"
+        description="Tell us where you want AI to make a difference."
         primary={site.primaryCta}
-        secondary={{ label: "Careers", href: "/careers" }}
       />
     </>
   );

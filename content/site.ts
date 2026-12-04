@@ -1,112 +1,71 @@
-import { serviceDomains } from "./services";
-import type { ClientLogo, MegaMenuColumn, NavLink, Stat, Testimonial } from "./types";
+import type { NavLink } from "./types";
+
+// Site-wide copy from the Phase 1 Final Copy document (G-01 to G-07).
 
 export const site = {
   name: "TalentXM",
-  legalEntity: "BlockTXM Inc.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://talentxm.ai",
+  /** G-03 footer descriptor. */
   description:
-    "TalentXM delivers enterprise AI services: platforms, data and integration, AI agents and flexible delivery teams across the US, LATAM and India.",
+    "TalentXM is an AI-native enterprise services company that builds and runs AI agents and automation, with flexible talent and delivery teams to scale them.",
   location: "Columbus, Ohio",
-  regions: "US · LATAM · India",
-  // VERIFY: public contact details (UX01 flagged the old blocktxm.com address and "Number on request").
+  regions: "Teams across the US, LATAM and India",
+  // VERIFY: the copy asks for a group inbox, not a personal address (G-05, C-08). See CONTENT-TODO.md.
   email: "hello@talentxm.ai",
-  whatsapp: {
-    display: "+91 79897 78830",
-    href: "https://wa.me/917989778830?text=Hi%20TalentXM%2C%20I%27m%20visiting%20the%20website%20and%20have%20a%20question",
-  },
+  phone: { display: "617-203-6860", href: "tel:+16172036860" },
+  // VERIFY: LinkedIn URL (C-08).
   linkedin: "https://www.linkedin.com/company/talentxm",
-  evidenceReviewedAt: "October 2026",
+  /** Zoho Bookings page for "Book a call" (C-08). The block stays hidden while this is empty. */
+  bookingUrl: "",
+  /** Workato marketplace listing (S-03). "Workato recipes and connectors" links to it once set. */
+  workatoListingUrl: "",
   copyrightYear: 2026,
-  primaryCta: { label: "Discuss Your AI Priority", href: "/contact" },
+  /** G-02: the same wording and target everywhere. */
+  primaryCta: { label: "Talk to us", href: "/contact" },
 };
 
-export const utilityLinks: NavLink[] = [
-  { label: "Talent Marketplace: Early Access", href: "/marketplace" },
-  { label: "Join Talent Network", href: "/careers#join" },
+/** G-01. */
+export const mainNav: NavLink[] = [
+  { label: "AI Agents", href: "/ai-agents" },
+  { label: "Industry Agents", href: "/industry-agents" },
+  { label: "Flexible Talent", href: "/flexible-talent" },
+  { label: "POC Library", href: "/poc-library" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
-export const servicesMenu: MegaMenuColumn[] = serviceDomains.map((d) => ({
-  heading: d.menuLabel,
-  href: `/services/${d.slug}`,
-  links: d.capabilities.map((c) => ({
-    label: c.name,
-    // Flexible Talent has its own page (P-13).
-    href: c.anchor === "flexible-talent" ? "/flexible-talent" : `/services/${d.slug}#${c.anchor}`,
-  })),
-}));
+/** Enterprise Solutions has no page of its own in Phase 1; it is a section of the home page. */
+export const enterpriseSolutionsHref = "/#enterprise-solutions";
 
-export const servicesPromo = {
-  title: "Start with a capability discovery",
-  body: "One workflow, its systems and what a good outcome looks like. We map it with you before anything is built.",
-  href: "/contact?priority=capability-discovery",
-  label: "Book a discovery",
-};
-
-export const industriesMenu: NavLink[] = [
-  { label: "Healthcare", href: "/industries/healthcare", description: "Patient access, revenue cycle, clinical ops" },
-  { label: "Manufacturing", href: "/industries/manufacturing", description: "Asset operations, quality, engineering" },
-  { label: "All industries", href: "/industries" },
-];
-
-export const companyMenu: NavLink[] = [
-  { label: "About", href: "/about", description: "Who we are and how we work" },
-  { label: "Trust", href: "/trust", description: "Security, responsible AI, status" },
-  { label: "Careers", href: "/careers", description: "Roles and the talent network" },
-];
-
-/** Insights (P-21) stays out of the header until three articles exist. */
-export const showInsights = false;
-
-/** Shows the lead forms outside /contact. F-01…F-04 create Zoho CRM leads (lib/forms/zoho.ts); F-05 is not connected yet. */
-export const formsLive = false;
-
+/** G-04. */
 export const footerColumns: { heading: string; links: NavLink[] }[] = [
   {
-    heading: "Services",
-    links: [
-      { label: "Enterprise AI Services", href: "/services" },
-      ...serviceDomains.map((d) => ({ label: d.name, href: `/services/${d.slug}` })),
-    ],
-  },
-  {
-    heading: "AI Agents & Industries",
+    heading: "Solutions",
     links: [
       { label: "AI Agents", href: "/ai-agents" },
-      { label: "Healthcare", href: "/industries/healthcare" },
-      { label: "Manufacturing", href: "/industries/manufacturing" },
+      { label: "Industry Agents", href: "/industry-agents" },
+      { label: "Flexible Talent", href: "/flexible-talent" },
+      { label: "Enterprise Solutions", href: enterpriseSolutionsHref },
       { label: "POC Library", href: "/poc-library" },
-      { label: "Work", href: "/work" },
-    ],
-  },
-  {
-    heading: "Delivery",
-    links: [
-      { label: "Flexible Talent & Delivery Models", href: "/flexible-talent" },
-      { label: "Talent Marketplace: Early Access", href: "/marketplace" },
-      { label: "Join Talent Network", href: "/careers#join" },
     ],
   },
   {
     heading: "Company",
     links: [
       { label: "About", href: "/about" },
-      { label: "Trust", href: "/trust" },
-      { label: "Careers", href: "/careers" },
       { label: "Contact", href: "/contact" },
     ],
   },
 ];
 
 export const legalLinks: NavLink[] = [
-  { label: "Privacy", href: "/legal/privacy" },
-  { label: "Terms", href: "/legal/terms" },
-  { label: "Cookies", href: "/legal/cookies" },
-  { label: "Accessibility", href: "/legal/accessibility" },
+  { label: "Privacy Policy", href: "/legal/privacy" },
+  { label: "Terms of Use", href: "/legal/terms" },
 ];
 
-// Trust signals that need approval before they can render (UX01).
-// Sections stay hidden while these lists are empty.
-export const clientLogos: ClientLogo[] = [];
-export const testimonials: Testimonial[] = [];
-export const stats: Stat[] = [];
+/** H-02 and the proof-point order approved in the copy: Workato never leads the list or stands alone. */
+export const partnerProof = [
+  "Anthropic Claude Partner Network member",
+  "Workato Silver Partner",
+  "Workato Partner Agentic Hackathon, Excellence in Innovation",
+];
