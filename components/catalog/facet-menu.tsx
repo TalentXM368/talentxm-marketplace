@@ -57,7 +57,10 @@ export function FacetMenu({
     const sheet = window.matchMedia("(max-width: 767px)").matches;
     // On a phone, focusing the search box would raise the keyboard over the list, so focus the sheet.
     if (sheet) panel?.focus({ preventScroll: true });
-    else panel?.querySelector<HTMLElement>("input:not([disabled])")?.focus({ preventScroll: true });
+    else
+      panel
+        ?.querySelector<HTMLElement>("input:not([disabled])")
+        ?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
@@ -82,11 +85,18 @@ export function FacetMenu({
   }, [open]);
 
   const visible = term.trim()
-    ? options.filter((o) => o.label.toLowerCase().includes(term.trim().toLowerCase()))
+    ? options.filter((o) =>
+        o.label.toLowerCase().includes(term.trim().toLowerCase()),
+      )
     : options;
 
   const toggle = (value: string) => {
-    if (multiple) onChange(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value]);
+    if (multiple)
+      onChange(
+        selected.includes(value)
+          ? selected.filter((v) => v !== value)
+          : [...selected, value],
+      );
     else {
       onChange(selected.includes(value) ? [] : [value]);
       // One choice is the whole job of a single-select filter, so it closes on desktop. The sheet stays
@@ -118,26 +128,39 @@ export function FacetMenu({
         )}
       >
         <span>{label}</span>
-        {summary && <span className="truncate font-normal text-txm-on-dark">{summary}</span>}
+        {summary && (
+          <span className="truncate font-normal text-txm-on-dark">
+            {summary}
+          </span>
+        )}
         <ChevronDown
-          className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-180")}
+          className={cn(
+            "h-4 w-4 shrink-0 transition-transform",
+            open && "rotate-180",
+          )}
           aria-hidden="true"
         />
       </button>
 
       {open && (
         <>
-          <div className="fixed inset-0 z-[60] bg-txm-base/50 md:hidden" aria-hidden="true" onClick={() => close(false)} />
+          <div
+            className="fixed inset-0 z-[60] bg-txm-base/50 md:hidden"
+            aria-hidden="true"
+            onClick={() => close(false)}
+          />
           <div
             ref={panelRef}
             id={`${id}-panel`}
             role="dialog"
             tabIndex={-1}
             aria-label={`Filter by ${label.toLowerCase()}`}
-            className="fixed inset-x-0 bottom-0 z-[70] flex outline-none max-h-[80svh] flex-col rounded-t-[var(--txm-radius-lg)] bg-white shadow-[var(--txm-shadow-elev)] md:absolute md:inset-x-auto md:bottom-auto md:left-0 md:top-[calc(100%+8px)] md:max-h-[min(60vh,440px)] md:w-80 md:z-30 md:rounded-[var(--txm-radius-md)] md:border md:border-txm-line"
+            className="fixed inset-x-0 bottom-0 z-[70] flex outline-none max-h-[80svh] flex-col overflow-hidden rounded-t-[var(--txm-radius-lg)] bg-white shadow-[var(--txm-shadow-elev)] md:absolute md:inset-x-auto md:bottom-auto md:left-0 md:top-[calc(100%+8px)] md:max-h-[min(60vh,440px)] md:w-80 md:z-30 md:rounded-[var(--txm-radius-md)] md:border md:border-txm-line"
           >
             <div className="flex items-center justify-between gap-3 border-b border-txm-line px-5 py-4 md:hidden">
-              <p className="font-display text-lg font-semibold text-txm-ink">{label}</p>
+              <p className="font-display text-lg font-semibold text-txm-ink">
+                {label}
+              </p>
               <button
                 type="button"
                 onClick={() => close()}
@@ -165,49 +188,63 @@ export function FacetMenu({
               </label>
             )}
 
-            <fieldset className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
-              <legend className="sr-only">{label}</legend>
-              {visible.length === 0 && (
-                <p className="txm-small px-3 py-4 text-txm-subtle">No {label.toLowerCase()} matches “{term.trim()}”.</p>
-              )}
-              {visible.map((o) => {
-                const checked = selected.includes(o.value);
-                const disabled = !checked && o.count === 0;
-                return (
-                  <label
-                    key={o.value}
-                    className={cn(
-                      "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[15px] transition-colors",
-                      checked ? "bg-txm-light font-semibold text-txm-ink" : "text-txm-ink hover:bg-txm-light",
-                      disabled && "cursor-not-allowed text-txm-subtle hover:bg-transparent",
-                    )}
-                  >
-                    <input
-                      type={multiple ? "checkbox" : "radio"}
-                      name={multiple ? undefined : `${id}-choice`}
-                      checked={checked}
-                      disabled={disabled}
-                      onChange={() => toggle(o.value)}
-                      // Radios cannot be unchecked by clicking, so a click on the chosen one clears it.
-                      onClick={() => !multiple && checked && toggle(o.value)}
-                      className="peer sr-only"
-                    />
-                    <span
-                      aria-hidden="true"
+            {/* The scroll area is a div: a fieldset does not shrink as a flex item, so a long list ran out of the panel. */}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <fieldset className="p-2">
+                <legend className="sr-only">{label}</legend>
+                {visible.length === 0 && (
+                  <p className="txm-small px-3 py-4 text-txm-subtle">
+                    No {label.toLowerCase()} matches “{term.trim()}”.
+                  </p>
+                )}
+                {visible.map((o) => {
+                  const checked = selected.includes(o.value);
+                  const disabled = !checked && o.count === 0;
+                  return (
+                    <label
+                      key={o.value}
                       className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-txm-navy",
-                        multiple ? "rounded-[5px]" : "rounded-full",
-                        checked ? "border-txm-base bg-txm-base text-white" : "border-txm-navy/25 bg-white",
+                        "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[15px] transition-colors",
+                        checked
+                          ? "bg-txm-light font-semibold text-txm-ink"
+                          : "text-txm-ink hover:bg-txm-light",
+                        disabled &&
+                          "cursor-not-allowed text-txm-subtle hover:bg-transparent",
                       )}
                     >
-                      {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                    </span>
-                    <span className="flex-1">{o.label}</span>
-                    <span className="text-sm tabular-nums text-txm-subtle">{o.count}</span>
-                  </label>
-                );
-              })}
-            </fieldset>
+                      <input
+                        type={multiple ? "checkbox" : "radio"}
+                        name={multiple ? undefined : `${id}-choice`}
+                        checked={checked}
+                        disabled={disabled}
+                        onChange={() => toggle(o.value)}
+                        // Radios cannot be unchecked by clicking, so a click on the chosen one clears it.
+                        onClick={() => !multiple && checked && toggle(o.value)}
+                        className="peer sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "flex h-5 w-5 shrink-0 items-center justify-center border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-txm-navy",
+                          multiple ? "rounded-[5px]" : "rounded-full",
+                          checked
+                            ? "border-txm-base bg-txm-base text-white"
+                            : "border-txm-navy/25 bg-white",
+                        )}
+                      >
+                        {checked && (
+                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                        )}
+                      </span>
+                      <span className="flex-1">{o.label}</span>
+                      <span className="text-sm tabular-nums text-txm-subtle">
+                        {o.count}
+                      </span>
+                    </label>
+                  );
+                })}
+              </fieldset>
+            </div>
 
             <div className="flex items-center gap-3 border-t border-txm-line p-3">
               <button
